@@ -5,903 +5,1201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Finance Companion</title>
+<title>Finance 2026</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
   :root {
-    --navy:    #1B2A4A;
-    --navy2:   #243457;
-    --teal:    #0D7377;
-    --teal2:   #14A085;
-    --amber:   #F59E0B;
-    --coral:   #E53935;
-    --green:   #2E7D32;
-    --green2:  #43A047;
-    --bg:      #111827;
-    --surface: #1F2937;
-    --surface2:#283547;
-    --border:  #374151;
-    --text:    #F9FAFB;
-    --muted:   #9CA3AF;
-    --pill:    #374151;
-    --radius:  14px;
-    --tab-h:   64px;
+    --navy: #0d1b2a;
+    --navy2: #1a2d42;
+    --navy3: #243a52;
+    --navy4: #2e4a66;
+    --accent: #4a9eff;
+    --accent2: #66b2ff;
+    --green: #34c759;
+    --red: #ff3b30;
+    --amber: #ff9500;
+    --text: #e8f0fe;
+    --text2: #94a8bf;
+    --text3: #5c7a96;
+    --border: #1e3550;
+    --card: #162436;
+    --card2: #1c2f45;
+    --input-bg: #0f1f30;
+    --radius: 12px;
+    --radius-sm: 8px;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--navy); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; font-size: 15px; overflow: hidden; }
 
-  html, body {
-    height: 100%; width: 100%;
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    overflow: hidden;
-  }
+  /* Layout */
+  #app { display: flex; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+  #header { background: var(--navy2); border-bottom: 1px solid var(--border); padding: 12px 16px 10px; flex-shrink: 0; }
+  #header-top { display: flex; align-items: center; justify-content: space-between; }
+  #header h1 { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+  #month-nav { display: flex; align-items: center; gap: 8px; }
+  #month-nav button { background: var(--navy3); border: none; color: var(--text2); width: 28px; height: 28px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  #month-label { font-size: 13px; font-weight: 600; color: var(--accent); min-width: 60px; text-align: center; }
+  #content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 80px; }
+  #nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy2); border-top: 1px solid var(--border); display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; border: none; background: none; color: var(--text3); font-size: 10px; cursor: pointer; transition: color 0.15s; gap: 3px; }
+  .nav-btn .icon { font-size: 20px; }
+  .nav-btn.active { color: var(--accent); }
 
-  /* ── App shell ── */
-  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  /* Cards & sections */
+  .section { margin: 12px 12px 0; }
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+  .card + .card { margin-top: 8px; }
+  .card-header { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-header h2 { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-body { padding: 12px 14px; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; border-bottom: 1px solid var(--border); }
+  .card-row:last-child { border-bottom: none; }
+  .card-row label { font-size: 14px; color: var(--text2); flex: 1; }
+  .card-row .val { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-row .val.pos { color: var(--green); }
+  .card-row .val.neg { color: var(--red); }
+  .card-row .val.warn { color: var(--amber); }
 
-  /* ── Header ── */
-  #header {
-    background: var(--navy);
-    padding: 14px 18px 10px;
-    flex-shrink: 0;
-    border-bottom: 1px solid var(--border);
-  }
-  #header h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
-  #header p  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  /* Dashboard */
+  .dash-hero { margin: 12px 12px 0; background: linear-gradient(135deg, var(--navy3) 0%, var(--navy4) 100%); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; }
+  .dash-hero .month-name { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .dash-hero .net-label { font-size: 13px; color: var(--text2); margin-bottom: 2px; }
+  .dash-hero .net-val { font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+  .dash-hero .net-val.pos { color: var(--green); }
+  .dash-hero .net-val.neg { color: var(--red); }
+  .dash-hero .meta { display: flex; gap: 16px; margin-top: 10px; }
+  .dash-hero .meta-item { flex: 1; }
+  .dash-hero .meta-item .ml { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .dash-hero .meta-item .mv { font-size: 15px; font-weight: 600; color: var(--text); }
 
-  /* ── Month picker strip ── */
-  #month-strip {
-    background: var(--navy);
-    padding: 0 18px 12px;
-    flex-shrink: 0;
-  }
-  .month-scroller {
-    display: flex; gap: 6px; overflow-x: auto;
-    scrollbar-width: none; padding-bottom: 2px;
-  }
-  .month-scroller::-webkit-scrollbar { display: none; }
-  .month-pill {
-    flex-shrink: 0;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px; font-weight: 600;
-    background: var(--pill);
-    color: var(--muted);
-    cursor: pointer;
-    border: none;
-    transition: background .15s, color .15s;
-  }
-  .month-pill.active { background: var(--teal); color: #fff; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 12px 0; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .stat-card .sl { font-size: 11px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stat-card .sv { font-size: 20px; font-weight: 700; color: var(--text); }
+  .stat-card .ss { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .stat-card .prog { height: 3px; background: var(--navy3); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .stat-card .prog-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
 
-  /* ── Page content ── */
-  #content {
-    flex: 1; overflow-y: auto;
-    padding: 16px 16px calc(var(--tab-h) + 16px);
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
+  /* Progress bars */
+  .prog-row { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+  .prog-row:last-child { border-bottom: none; }
+  .prog-row .pr-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .prog-row .pr-label { font-size: 13px; color: var(--text2); }
+  .prog-row .pr-vals { font-size: 12px; color: var(--text3); }
+  .prog-bar { height: 5px; background: var(--navy3); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  .prog-fill.ok { background: var(--green); }
+  .prog-fill.warn { background: var(--amber); }
+  .prog-fill.over { background: var(--red); }
 
-  /* ── Bottom nav ── */
-  #tabnav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    height: var(--tab-h);
-    background: var(--navy);
-    border-top: 1px solid var(--border);
-    display: flex;
-    z-index: 100;
-  }
-  .tab-btn {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 3px; border: none; background: none;
-    color: var(--muted); cursor: pointer;
-    transition: color .15s;
-    font-family: 'Inter', sans-serif;
-  }
-  .tab-btn.active { color: var(--teal2); }
-  .tab-btn svg { width: 22px; height: 22px; }
-  .tab-btn span { font-size: 10px; font-weight: 600; }
+  /* Accounts */
+  .account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px; }
+  .account-chip { background: var(--navy3); border-radius: 8px; padding: 10px; }
+  .account-chip .ac-name { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .account-chip .ac-val { font-size: 16px; font-weight: 700; color: var(--text); }
 
-  /* ── Cards ── */
-  .card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    padding: 16px;
-    margin-bottom: 12px;
-  }
-  .card-title {
-    font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.8px;
-    color: var(--teal2); margin-bottom: 12px;
-  }
+  /* Expenses */
+  .add-expense { margin: 12px 12px 0; background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; }
+  .add-expense h2 { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .input-group { flex: 1; }
+  .input-group label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 4px; }
+  input, select, textarea { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); padding: 9px 10px; font-size: 14px; width: 100%; font-family: inherit; -webkit-appearance: none; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  select option { background: var(--navy2); }
+  .btn { border: none; border-radius: var(--radius-sm); padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: white; width: 100%; margin-top: 4px; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-ghost { background: var(--navy3); color: var(--text2); }
+  .btn-danger { background: var(--red); color: white; }
 
-  /* ── KPI row ── */
-  .kpi-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .kpi {
-    background: var(--surface2);
-    border-radius: 10px; padding: 10px 8px;
-    text-align: center;
-  }
-  .kpi-val { font-size: 16px; font-weight: 800; }
-  .kpi-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
-  .kpi-val.positive { color: var(--green2); }
-  .kpi-val.negative { color: var(--coral); }
-  .kpi-val.neutral  { color: var(--teal2); }
+  /* Expense log */
+  .day-group { margin: 12px 12px 0; }
+  .day-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; padding: 0 2px; }
+  .expense-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .expense-item .ei-left { flex: 1; min-width: 0; }
+  .expense-item .ei-name { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expense-item .ei-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .expense-item .ei-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .expense-item .ei-amount { font-size: 15px; font-weight: 700; color: var(--text); }
+  .expense-item .ei-del { background: none; border: none; color: var(--text3); font-size: 16px; cursor: pointer; padding: 2px; }
 
-  /* ── Quick-log category grid ── */
-  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .cat-btn {
-    background: var(--surface2);
-    border: 2px solid transparent;
-    border-radius: 12px;
-    padding: 12px 10px;
-    display: flex; align-items: center; gap: 8px;
-    cursor: pointer; font-family: 'Inter', sans-serif;
-    color: var(--text); transition: border-color .15s, background .15s;
-    text-align: left;
-  }
-  .cat-btn:active { transform: scale(0.97); }
-  .cat-btn.selected { border-color: var(--teal2); background: rgba(13,115,119,.18); }
-  .cat-icon { font-size: 20px; }
-  .cat-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  /* Month editor */
+  .section-title { font-size: 11px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.8px; margin: 16px 14px 8px; }
+  .editable-row { display: flex; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--border); gap: 8px; }
+  .editable-row:last-child { border-bottom: none; }
+  .editable-row label { font-size: 13px; color: var(--text2); flex: 1; }
+  .editable-row input { width: 90px; padding: 5px 8px; font-size: 13px; text-align: right; flex-shrink: 0; }
+  .editable-row .budget-input { width: 80px; }
+  .budget-pair { display: flex; gap: 4px; flex-shrink: 0; }
+  .budget-pair input { width: 72px; }
+  .pair-divider { font-size: 11px; color: var(--text3); align-self: center; }
 
-  /* ── Amount input area ── */
-  #amount-panel {
-    background: var(--navy2);
-    border-radius: var(--radius);
-    border: 1px solid var(--teal);
-    padding: 16px; margin-bottom: 12px;
-  }
-  .amount-display {
-    font-size: 38px; font-weight: 800;
-    text-align: center; letter-spacing: -1px;
-    color: #fff; margin-bottom: 4px;
-  }
-  .amount-display .currency { font-size: 22px; opacity: .6; }
-  #amount-input {
-    width: 100%; background: transparent; border: none;
-    font-size: 38px; font-weight: 800;
-    color: #fff; text-align: center;
-    font-family: 'Inter', sans-serif;
-    letter-spacing: -1px;
-    outline: none;
-  }
-  #amount-input::placeholder { color: rgba(255,255,255,.25); }
+  /* Holiday cards */
+  .holiday-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin: 8px 12px 0; overflow: hidden; }
+  .holiday-card .hc-header { background: var(--navy3); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .holiday-card .hc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .holiday-card .hc-total { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .holiday-card .hc-body { padding: 10px 14px; }
+  .holiday-breakdown { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .hb-item .hb-label { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .hb-item .hb-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .holiday-prog { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-top: 6px; }
 
-  #note-input {
-    width: 100%; background: var(--surface2);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; color: var(--text);
-    font-family: 'Inter', sans-serif; font-size: 14px;
-    margin-top: 10px; outline: none;
-  }
-  #note-input:focus { border-color: var(--teal); }
+  /* Focus helpers */
+  .focus-item { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .focus-item:last-child { border-bottom: none; }
+  .focus-item .fi-emoji { font-size: 16px; margin-right: 6px; }
+  .focus-item label { font-size: 12px; color: var(--text3); display: block; margin-bottom: 6px; }
+  .focus-item input { font-size: 13px; }
 
-  .btn-primary {
-    width: 100%; padding: 16px;
-    background: var(--teal); border: none; border-radius: 12px;
-    color: #fff; font-size: 16px; font-weight: 700;
-    font-family: 'Inter', sans-serif;
-    cursor: pointer; transition: background .15s;
-    letter-spacing: -0.2px;
-  }
-  .btn-primary:active { background: var(--teal2); transform: scale(0.98); }
-  .btn-secondary {
-    width: 100%; padding: 12px;
-    background: transparent; border: 1.5px solid var(--border); border-radius: 12px;
-    color: var(--muted); font-size: 14px; font-weight: 600;
-    font-family: 'Inter', sans-serif; cursor: pointer;
-    margin-top: 8px;
-  }
+  /* Transfer tab */
+  .transfer-section { margin: 12px 12px 0; }
+  .transfer-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 6px; display: flex; align-items: flex-start; gap: 12px; }
+  .transfer-item .ti-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); background: none; flex-shrink: 0; cursor: pointer; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .transfer-item.done .ti-check { background: var(--green); border-color: var(--green); }
+  .transfer-item .ti-body { flex: 1; }
+  .transfer-item .ti-section { font-size: 11px; color: var(--accent2); font-weight: 600; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .transfer-item .ti-desc { font-size: 13px; color: var(--text2); }
+  .transfer-item .ti-val { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
 
-  /* ── Entry list ── */
-  .entry-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .entry-item:last-child { border-bottom: none; }
-  .entry-icon { font-size: 20px; width: 36px; height: 36px;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--surface2); border-radius: 10px; flex-shrink: 0; }
-  .entry-info { flex: 1; min-width: 0; }
-  .entry-cat { font-size: 12px; font-weight: 600; }
-  .entry-note { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .entry-date { font-size: 10px; color: var(--muted); margin-top: 1px; }
-  .entry-amount { font-size: 15px; font-weight: 700; color: var(--coral); flex-shrink: 0; }
-  .entry-del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 6px; }
+  /* CC table */
+  .cc-row { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .cc-row:last-child { border-bottom: none; }
+  .cc-row .cc-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .cc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cc-field label { font-size: 10px; color: var(--text3); display: block; margin-bottom: 3px; }
+  .cc-field input { font-size: 13px; padding: 6px 8px; }
 
-  /* ── Holiday section ── */
-  .holiday-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden; }
-  .holiday-header {
-    padding: 14px 16px; background: rgba(245,158,11,.08);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
-  }
-  .holiday-name-row { display: flex; align-items: center; gap: 8px; }
-  .holiday-name { font-size: 15px; font-weight: 700; }
-  .holiday-total { font-size: 15px; font-weight: 800; color: var(--amber); }
-  .holiday-body { padding: 12px 16px; }
-  .hol-entry {
-    display: flex; align-items: center; gap: 8px;
-    padding: 9px 0; border-bottom: 1px solid var(--border);
-  }
-  .hol-entry:last-child { border-bottom: none; }
-  .hol-cat-tag {
-    font-size: 10px; font-weight: 700; padding: 3px 7px;
-    border-radius: 6px; background: var(--surface2); color: var(--teal2);
-    white-space: nowrap; flex-shrink: 0;
-  }
-  .hol-note { flex: 1; font-size: 12px; color: var(--muted); min-width: 0;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hol-amount { font-size: 14px; font-weight: 700; color: var(--amber); flex-shrink: 0; }
-  .hol-del { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 6px; }
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: flex-end; }
+  .modal { background: var(--navy2); border-radius: 16px 16px 0 0; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px 16px 40px; }
+  .modal h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .modal-close { float: right; background: var(--navy3); border: none; color: var(--text2); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+  .hidden { display: none; }
 
-  /* Add holiday trip button */
-  .add-trip-btn {
-    width: 100%; padding: 13px;
-    background: rgba(245,158,11,.1); border: 1.5px dashed var(--amber);
-    border-radius: 12px; color: var(--amber);
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    font-family: 'Inter', sans-serif; margin-bottom: 12px;
-  }
+  /* Tabs within month */
+  .sub-tabs { display: flex; background: var(--navy2); border-bottom: 1px solid var(--border); overflow-x: auto; padding: 0 8px; }
+  .sub-tab { padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--text3); border: none; background: none; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .sub-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-  /* Add expense row */
-  .add-hol-expense {
-    display: flex; gap: 6px; margin-top: 10px;
-  }
-  .hol-input {
-    flex: 1; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 10px;
-    color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px;
-    outline: none;
-  }
-  .hol-input:focus { border-color: var(--amber); }
-  .hol-amount-input { width: 80px; }
-  .hol-add-btn {
-    background: var(--amber); border: none; border-radius: 8px;
-    padding: 9px 14px; color: #000; font-weight: 700; font-size: 16px;
-    cursor: pointer; flex-shrink: 0;
-  }
-  .hol-cat-select {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 8px;
-    color: var(--text); font-family: 'Inter', sans-serif;
-    font-size: 12px; outline: none; width: 100%; margin-bottom: 6px;
-  }
+  /* Summary bar */
+  .summary-bar { background: var(--navy3); margin: 8px 12px 0; border-radius: var(--radius-sm); padding: 10px 14px; display: flex; justify-content: space-between; }
+  .sb-item .sb-label { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .sb-item .sb-val { font-size: 14px; font-weight: 700; }
 
-  /* ── Summary / Transfer screen ── */
-  .transfer-cat {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 11px 0; border-bottom: 1px solid var(--border);
-  }
-  .transfer-cat:last-child { border-bottom: none; }
-  .transfer-label { font-size: 13px; color: var(--muted); }
-  .transfer-value { font-size: 14px; font-weight: 700; }
-  .week-tag {
-    font-size: 10px; font-weight: 700; padding: 2px 7px;
-    border-radius: 5px; background: var(--teal); color: #fff;
-    margin-left: 6px;
-  }
-  .section-divider {
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 1px; color: var(--teal2); padding: 8px 0 4px;
-  }
-  .copy-btn {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px 12px; color: var(--muted);
-    font-size: 11px; font-weight: 600; cursor: pointer;
-    font-family: 'Inter', sans-serif;
-  }
-  .copy-btn:active { background: var(--teal); color: #fff; }
+  /* Empty state */
+  .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+  .empty .e-icon { font-size: 40px; margin-bottom: 12px; }
 
-  /* ── Modal ── */
-  #modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,.7); z-index: 200;
-    align-items: flex-end; justify-content: center;
-  }
-  #modal-overlay.open { display: flex; }
-  #modal {
-    background: var(--surface); border-radius: 20px 20px 0 0;
-    padding: 20px 20px 36px; width: 100%; max-width: 480px;
-    animation: slideUp .25s ease;
-  }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
-  .modal-input {
-    width: 100%; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px; color: var(--text);
-    font-size: 15px; font-family: 'Inter', sans-serif; outline: none;
-    margin-bottom: 10px;
-  }
-  .modal-input:focus { border-color: var(--teal); }
+  /* Chip */
+  .chip { display: inline-block; background: var(--navy3); border-radius: 100px; padding: 3px 10px; font-size: 11px; color: var(--text3); }
+  .chip.pos { background: rgba(52,199,89,0.15); color: var(--green); }
+  .chip.neg { background: rgba(255,59,48,0.15); color: var(--red); }
 
-  /* Toast */
-  #toast {
-    position: fixed; bottom: calc(var(--tab-h) + 14px); left: 50%; transform: translateX(-50%);
-    background: var(--green); color: #fff; padding: 10px 20px;
-    border-radius: 20px; font-size: 13px; font-weight: 600;
-    opacity: 0; transition: opacity .2s; z-index: 300; white-space: nowrap;
-    pointer-events: none;
-  }
-  #toast.show { opacity: 1; }
+  /* Annual summary */
+  .annual-row { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .annual-row:last-child { border-bottom: none; }
+  .annual-row .ar-month { font-size: 13px; color: var(--text2); }
+  .annual-row .ar-net { font-size: 13px; font-weight: 600; }
 
-  .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 13px; }
-  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .notice { margin: 12px 12px 0; background: rgba(74,158,255,0.1); border: 1px solid rgba(74,158,255,0.3); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--accent2); }
 
-  /* Scrollable holiday expense list */
-  .hol-expenses-list { max-height: 260px; overflow-y: auto; }
-  .hol-breakdown { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-  .hol-kpi { background: var(--surface2); border-radius: 8px; padding: 8px; text-align: center; }
-  .hol-kpi-val { font-size: 13px; font-weight: 700; color: var(--amber); }
-  .hol-kpi-lbl { font-size: 9px; color: var(--muted); margin-top: 1px; text-transform: uppercase; }
+  .add-btn { background: var(--accent); border: none; color: white; border-radius: 50%; width: 32px; height: 32px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .remove-btn { background: rgba(255,59,48,0.15); border: none; color: var(--red); border-radius: 6px; width: 28px; height: 28px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
 
-  /* Collapsed holiday */
-  .holiday-body.collapsed { display: none; }
-  .chevron { transition: transform .2s; font-size: 12px; color: var(--muted); }
-  .chevron.open { transform: rotate(180deg); }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .savings-row { padding: 9px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .savings-row:last-child { border-bottom: none; }
+  .savings-row label { font-size: 13px; color: var(--text2); flex: 1; }
+  .savings-row input { width: 90px; padding: 5px 8px; font-size: 13px; text-align: right; }
+
+  .total-row { background: var(--navy3); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .total-row .tl { font-size: 13px; font-weight: 600; color: var(--text2); }
+  .total-row .tv { font-size: 16px; font-weight: 700; color: var(--text); }
 </style>
 </head>
 <body>
 <div id="app">
-
-  <!-- Header -->
   <div id="header">
-    <h1>💰 Finance Companion</h1>
-    <p>Log on the go · transfer to your spreadsheet weekly</p>
+    <div id="header-top">
+      <h1>💰 Finance 2026</h1>
+      <div id="month-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <span id="month-label">Jul</span>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
   </div>
-
-  <!-- Month strip -->
-  <div id="month-strip">
-    <div class="month-scroller" id="month-strip-inner"></div>
-  </div>
-
-  <!-- Main content -->
   <div id="content"></div>
-
-  <!-- Tab nav -->
-  <nav id="tabnav">
-    <button class="tab-btn active" onclick="switchTab('log')" id="tab-log">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      <span>Log</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('entries')" id="tab-entries">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-      <span>Entries</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('holidays')" id="tab-holidays">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l4-8 4 4 4-6 4 10"/><path d="M3 21h18"/></svg>
-      <span>Holidays</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('summary')" id="tab-summary">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Transfer</span>
-    </button>
+  <nav id="nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="icon">📊</span>Dashboard</button>
+    <button class="nav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="icon">💸</span>Expenses</button>
+    <button class="nav-btn" data-tab="month" onclick="switchTab('month')"><span class="icon">📅</span>Month</button>
+    <button class="nav-btn" data-tab="holidays" onclick="switchTab('holidays')"><span class="icon">✈️</span>Holidays</button>
+    <button class="nav-btn" data-tab="transfer" onclick="switchTab('transfer')"><span class="icon">🔄</span>Transfer</button>
   </nav>
 </div>
 
-<!-- Add trip modal -->
-<div id="modal-overlay" onclick="closeModal()">
-  <div id="modal" onclick="event.stopPropagation()">
-    <div class="modal-title">✈️ New holiday trip</div>
-    <input class="modal-input" id="trip-name-input" placeholder="e.g. Italy — July" maxlength="40">
-    <input class="modal-input" id="trip-month-select" placeholder="Month (e.g. July)" maxlength="20">
-    <button class="btn-primary" onclick="addTrip()">Add trip</button>
-    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-  </div>
-</div>
-
-<div id="toast"></div>
-
 <script>
-// ── State ────────────────────────────────────────────────────────────────
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// ── DATA ─────────────────────────────────────────────────────────────────────
 
-const CATS = [
-  { id:'groceries',  name:'Groceries',      icon:'🛒' },
-  { id:'eating_out', name:'Eating out',      icon:'🍽️' },
-  { id:'takeaway',   name:'Takeaway',        icon:'🛵' },
-  { id:'coffee',     name:'Coffee',          icon:'☕' },
-  { id:'bars',       name:'Bars & nights',   icon:'🍸' },
-  { id:'transport',  name:'Transport',       icon:'🚇' },
-  { id:'uber',       name:'Taxi / Uber',     icon:'🚕' },
-  { id:'petrol',     name:'Petrol',          icon:'⛽' },
-  { id:'clothing',   name:'Clothing',        icon:'👕' },
-  { id:'grooming',   name:'Grooming',        icon:'💈' },
-  { id:'health',     name:'Health',          icon:'💊' },
-  { id:'kids',       name:'Kids',            icon:'👶' },
-  { id:'gifts',      name:'Gifts',           icon:'🎁' },
-  { id:'home',       name:'Home & repairs',  icon:'🏠' },
-  { id:'electronics',name:'Electronics',     icon:'📱' },
-  { id:'subscriptions',name:'Subscriptions', icon:'📺' },
-  { id:'personal',   name:'Personal care',   icon:'🧴' },
-  { id:'other',      name:'Other',           icon:'💳' },
+const MONTHS = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const MONTH_FULL = ['July','August','September','October','November','December','January','February','March','April','May','June'];
+
+const VAR_CATS = [
+  'Groceries & supermarket','Eating out / restaurants','Takeaways / Deliveroo',
+  'Coffee shops','Alcohol / bars / nights out','Clothing & footwear',
+  'Haircut / grooming / beauty','Health & pharmacy','Payments to Friends',
+  'Golf','Petrol / diesel','Parking & congestion / ULEZ',
+  'Public transport (Oyster / train)','Taxis / Uber / Lime / Forest',
+  'Home maintenance & repairs','Cleaning / domestic help','Gifts & celebrations',
+  'Books / courses / subscriptions','Electronics / gadgets','Charity / donations',
+  'Personal care & wellbeing','Miscellaneous / cash spending'
 ];
 
-const HOL_CATS = [
-  'Flights','Accommodation','Transfers','Food & drink',
-  'Activities','Shopping','Other'
+const FIXED_CATS = [
+  'Rent / mortgage','Service charge / ground rent','Utilities','Council tax',
+  'Buildings & contents insurance','Life / income protection insurance',
+  'Car insurance','Car finance / lease','TV licence','Broadband & landline',
+  'Mobile phone','Gym / fitness membership','Streaming services','TeeGo',
+  'Student loan repayment','Other fixed commitment'
 ];
+
+const INCOME_CATS = [
+  'Take-home salary / wages','Bonus / commission','Freelance / side income',
+  'Rental income','Investment dividends','Other income'
+];
+
+const SAVINGS_CATS = [
+  'ISA contribution','LISA contribution','Stocks & shares / investment account',
+  'Emergency fund top-up','Holiday savings pot','House deposit fund','Other savings goal'
+];
+
+const ACCOUNTS = ['HSBC','Capital One','Barclaycard','Monzo'];
+
+function defaultMonth() {
+  return {
+    income: Object.fromEntries(INCOME_CATS.map(c => [c, 0])),
+    fixed: Object.fromEntries(FIXED_CATS.map(c => [c, { budget: 0, tracking: 0 }])),
+    variable: Object.fromEntries(VAR_CATS.map(c => [c, { budget: 0, tracking: 0 }])),
+    creditCards: [
+      { name: 'Zopa', statement: 0, minDue: 0, paying: 0, rate: 0, outstanding: 0 },
+      { name: 'Reevo', statement: 0, minDue: 0, paying: 0, rate: 0, outstanding: 0 }
+    ],
+    savings: Object.fromEntries(SAVINGS_CATS.map(c => [c, 0])),
+    holidays: [],
+    accounts: Object.fromEntries(ACCOUNTS.map(a => [a, 0])),
+    focus: { goal: '', habit: '', proud: '', upcoming: '', directDebits: '', reviewDate: '' },
+    expenses: [],
+    carryForward: 0
+  };
+}
+
+function julyData() {
+  const m = defaultMonth();
+  m.income['Take-home salary / wages'] = 6580;
+  m.income['Other income'] = 338;
+
+  const fixed = {
+    'Rent / mortgage': { budget: 1250, tracking: 0 },
+    'Utilities': { budget: 100, tracking: 0 },
+    'Council tax': { budget: 100, tracking: 0 },
+    'Buildings & contents insurance': { budget: 8, tracking: 0 },
+    'Mobile phone': { budget: 100, tracking: 0 },
+    'Gym / fitness membership': { budget: 87, tracking: 0 },
+    'Streaming services': { budget: 100, tracking: 30.99 },
+    'TeeGo': { budget: 90, tracking: 0 },
+  };
+  Object.entries(fixed).forEach(([k, v]) => { m.fixed[k] = v; });
+
+  const variable = {
+    'Groceries & supermarket': { budget: 300, tracking: 57.11 },
+    'Eating out / restaurants': { budget: 250, tracking: 190.86 },
+    'Takeaways / Deliveroo': { budget: 100, tracking: 62.99 },
+    'Alcohol / bars / nights out': { budget: 300, tracking: 145.17 },
+    'Clothing & footwear': { budget: 0, tracking: 34 },
+    'Payments to Friends': { budget: 410, tracking: 410 },
+    'Golf': { budget: 400, tracking: 232.59 },
+    'Public transport (Oyster / train)': { budget: 0, tracking: 30.70 },
+    'Taxis / Uber / Lime / Forest': { budget: 200, tracking: 41.96 },
+    'Books / courses / subscriptions': { budget: 0, tracking: 44.98 },
+    'Charity / donations': { budget: 0, tracking: 7.50 },
+    'Miscellaneous / cash spending': { budget: 0, tracking: 19.37 },
+  };
+  Object.entries(variable).forEach(([k, v]) => { m.variable[k] = v; });
+
+  m.creditCards = [
+    { name: 'Zopa', statement: 0, minDue: 0, paying: 56, rate: 0, outstanding: 0 },
+    { name: 'Reevo', statement: 0, minDue: 0, paying: 150, rate: 0, outstanding: 0 }
+  ];
+
+  m.holidays = [
+    { dest: 'Weekend with Becky', flights: 216, accommodation: 203, transport: 50, food: 400, activities: 0, tracking: 419.08 },
+    { dest: 'Sammy Stag', flights: 150, accommodation: 160, transport: 0, food: 300, activities: 50, tracking: 0 },
+    { dest: 'Budapest', flights: 0, accommodation: 704.44, transport: 0, food: 500, activities: 0, tracking: 704.44 },
+  ];
+
+  m.accounts = { HSBC: 472.03, 'Capital One': 861.81, Barclaycard: 88.98, Monzo: 2730.37 };
+
+  m.expenses = [
+    { name: 'Roch - loan', cost: 200, cat: 'Payments to Friends', date: '2026-07-01', account: 'Monzo', holiday: '', loan: true },
+    { name: 'Pizza day with Ade', cost: 143.38, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'Monzo' },
+    { name: 'Wisley with Nick', cost: 100, cat: 'Golf', date: '2026-07-02', account: '' },
+    { name: 'Burhill Levy top-up', cost: 100, cat: 'Golf', date: '2026-07-01', account: 'Barclaycard' },
+    { name: 'Burhill with Clarky', cost: 14.39, cat: 'Golf', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Amazon orders for Mum', cost: 25, cat: 'Books / courses / subscriptions', date: '2026-07-03', account: 'Capital One' },
+    { name: 'Weekend Ubers', cost: 50.54, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-03', account: 'Capital One' },
+    { name: 'Sunday dinner', cost: 31.90, cat: 'Groceries & supermarket', date: '2026-07-03', account: 'Capital One' },
+    { name: 'Capital One - non-sterling fee', cost: 19.37, cat: 'Miscellaneous / cash spending', date: '2026-07-03', account: 'Capital One' },
+    { name: 'Qomfort clogs', cost: 34, cat: 'Clothing & footwear', date: '2026-07-03', account: 'Barclaycard' },
+    { name: 'Tokyo Nights', cost: 97.15, cat: 'Alcohol / bars / nights out', date: '2026-07-02', account: 'Barclaycard' },
+    { name: 'Tokyo Nights', cost: 32.83, cat: 'Alcohol / bars / nights out', date: '2026-07-02', account: 'HSBC' },
+    { name: 'Uber', cost: 17.16, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-02', account: 'Barclaycard' },
+    { name: 'Sushi with Becky', cost: 31.50, cat: 'Takeaways / Deliveroo', date: '2026-07-03', account: 'Barclaycard' },
+    { name: 'Monday WFH lunch', cost: 15.71, cat: 'Groceries & supermarket', date: '2026-07-06', account: 'Barclaycard' },
+    { name: 'Forest', cost: 14.20, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Drinks after Padel', cost: 15.19, cat: 'Alcohol / bars / nights out', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Sky payment', cost: 16, cat: 'Streaming services', date: '2026-07-08', account: 'HSBC' },
+    { name: 'McDonalds', cost: 31.49, cat: 'Takeaways / Deliveroo', date: '2026-07-01', account: 'HSBC' },
+    { name: 'National lottery', cost: 7.50, cat: 'Charity / donations', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Apple bill', cost: 15.99, cat: 'Books / courses / subscriptions', date: '2026-07-02', account: 'HSBC' },
+    { name: 'Disney Plus', cost: 14.99, cat: 'Streaming services', date: '2026-07-02', account: 'HSBC' },
+    { name: 'Breakfast for Becky', cost: 34.73, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'Capital One' },
+    { name: 'Coffee at District', cost: 4.50, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'HSBC' },
+    { name: 'ReMarkable', cost: 3.99, cat: 'Books / courses / subscriptions', date: '2026-07-03', account: 'HSBC' },
+    { name: 'Golf with Chris', cost: 18.20, cat: 'Golf', date: '2026-07-03', account: 'Monzo' },
+    { name: 'Misc tube travel', cost: 17.60, cat: 'Public transport (Oyster / train)', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Zac Bryan & cricket with Josh', cost: 210, cat: 'Payments to Friends', date: '2026-07-08', account: 'HSBC' },
+    { name: 'Misc flat stuff', cost: 9.50, cat: 'Groceries & supermarket', date: '2026-07-08', account: 'HSBC' },
+    { name: 'Train to golf', cost: 13.10, cat: 'Public transport (Oyster / train)', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Lunch on way to golf', cost: 8.25, cat: 'Eating out / restaurants', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Forest', cost: 5, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Forest', cost: 11.99, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Uber to golf', cost: 10.77, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
+  ];
+
+  m.carryForward = 0;
+  return m;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
 
 let state = {
-  currentMonth: new Date().getMonth(),
-  currentTab: 'log',
-  selectedCat: null,
-  entries: [],      // {id, month, cat, icon, amount, note, date}
-  trips: [],        // {id, name, month, expenses:[{id,cat,note,amount,date}]}
+  currentMonthIdx: 0,
+  currentTab: 'dashboard',
+  monthTab: 'income',
+  transferChecks: {},
+  data: {}
 };
 
-// Load from localStorage
-try {
-  const saved = localStorage.getItem('fc_state');
-  if (saved) { const s = JSON.parse(saved); state.entries = s.entries||[]; state.trips = s.trips||[]; }
-} catch(e) {}
-
-function save() {
-  try { localStorage.setItem('fc_state', JSON.stringify({entries: state.entries, trips: state.trips})); } catch(e){}
+function loadState() {
+  try {
+    const saved = localStorage.getItem('finance2026_v3');
+    if (saved) {
+      state = { ...state, ...JSON.parse(saved) };
+      return;
+    }
+  } catch(e) {}
+  // First run — seed July
+  state.data['0'] = julyData();
 }
 
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
-
-function fmt(n) {
-  return '£' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function saveState() {
+  try { localStorage.setItem('finance2026_v3', JSON.stringify(state)); } catch(e) {}
 }
 
-// ── Month strip ──────────────────────────────────────────────────────────
-function buildMonthStrip() {
-  const el = document.getElementById('month-strip-inner');
-  el.innerHTML = MONTHS.map((m,i) =>
-    `<button class="month-pill${i===state.currentMonth?' active':''}" onclick="setMonth(${i})">${m}</button>`
-  ).join('');
-  // Scroll active into view
-  setTimeout(() => {
-    const active = el.querySelector('.active');
-    if (active) active.scrollIntoView({inline:'center', behavior:'smooth'});
-  }, 50);
+function getMonth(idx) {
+  const key = String(idx);
+  if (!state.data[key]) {
+    // Carry forward from previous
+    const prev = idx > 0 ? state.data[String(idx-1)] : null;
+    const m = defaultMonth();
+    if (prev) {
+      // Carry forward fixed budgets
+      FIXED_CATS.forEach(c => { if (prev.fixed[c]) m.fixed[c].budget = prev.fixed[c].budget; });
+      VAR_CATS.forEach(c => { if (prev.variable[c]) m.variable[c].budget = prev.variable[c].budget; });
+      // Carry forward income amounts
+      INCOME_CATS.forEach(c => { m.income[c] = prev.income[c] || 0; });
+      // Carry forward CC cards
+      m.creditCards = prev.creditCards.map(cc => ({ ...cc, statement: 0, tracking: 0 }));
+      // Carry forward net as carry-forward
+      m.carryForward = calcNet(prev);
+    }
+    state.data[key] = m;
+  }
+  return state.data[key];
 }
 
-function setMonth(i) {
-  state.currentMonth = i;
-  buildMonthStrip();
-  render();
-}
+function calcIncome(m) { return Object.values(m.income).reduce((a,b) => a + (parseFloat(b)||0), 0); }
+function calcFixed(m) { return Object.values(m.fixed).reduce((a,v) => a + (parseFloat(v.budget)||0), 0); }
+function calcVariable(m) { return Object.values(m.variable).reduce((a,v) => a + (parseFloat(v.budget)||0), 0); }
+function calcCC(m) { return m.creditCards.reduce((a,c) => a + (parseFloat(c.paying)||0), 0); }
+function calcSavings(m) { return Object.values(m.savings).reduce((a,b) => a + (parseFloat(b)||0), 0); }
+function calcHolidays(m) { return m.holidays.reduce((a,h) => a + tripTotal(h), 0); }
+function tripTotal(h) { return ['flights','accommodation','transport','food','activities'].reduce((a,k) => a + (parseFloat(h[k])||0), 0); }
+function calcNet(m) { return calcIncome(m) - calcFixed(m) - calcVariable(m) - calcCC(m) - calcSavings(m) - calcHolidays(m) + (parseFloat(m.carryForward)||0); }
+function calcFixedTracking(m) { return Object.values(m.fixed).reduce((a,v) => a + (parseFloat(v.tracking)||0), 0); }
+function calcVarTracking(m) { return Object.values(m.variable).reduce((a,v) => a + (parseFloat(v.tracking)||0), 0); }
+function calcHolidayTracking(m) { return m.holidays.reduce((a,h) => a + (parseFloat(h.tracking)||0), 0); }
+function calcCCTracking(m) { return m.creditCards.reduce((a,c) => a + (parseFloat(c.tracking)||0), 0); }
+function fmt(n) { return '£' + Math.abs(parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function fmtN(n) { const v = parseFloat(n)||0; return (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
-// ── Tab switching ────────────────────────────────────────────────────────
+// ── RENDER ─────────────────────────────────────────────────────────────────────
+
 function switchTab(tab) {
   state.currentTab = tab;
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   render();
 }
 
-// ── Main render ──────────────────────────────────────────────────────────
+function changeMonth(dir) {
+  state.currentMonthIdx = Math.max(0, Math.min(11, state.currentMonthIdx + dir));
+  document.getElementById('month-label').textContent = MONTHS[state.currentMonthIdx];
+  render();
+}
+
 function render() {
-  const el = document.getElementById('content');
-  if (state.currentTab === 'log')      el.innerHTML = renderLog();
-  if (state.currentTab === 'entries')  el.innerHTML = renderEntries();
-  if (state.currentTab === 'holidays') el.innerHTML = renderHolidays();
-  if (state.currentTab === 'summary')  el.innerHTML = renderSummary();
-  attachListeners();
+  const c = document.getElementById('content');
+  const tab = state.currentTab;
+  const idx = state.currentMonthIdx;
+  const m = getMonth(idx);
+
+  if (tab === 'dashboard') c.innerHTML = renderDashboard(m, idx);
+  else if (tab === 'expenses') c.innerHTML = renderExpenses(m, idx);
+  else if (tab === 'month') c.innerHTML = renderMonth(m, idx);
+  else if (tab === 'holidays') c.innerHTML = renderHolidays(m, idx);
+  else if (tab === 'transfer') c.innerHTML = renderTransfer(m, idx);
+
+  attachHandlers(tab, m, idx);
 }
 
-// ── LOG TAB ──────────────────────────────────────────────────────────────
-function renderLog() {
-  const monthEntries = state.entries.filter(e => e.month === state.currentMonth);
-  const total = monthEntries.reduce((s,e) => s + e.amount, 0);
-  const today = monthEntries.filter(e => e.date === todayStr()).reduce((s,e) => s + e.amount, 0);
-  const week = monthEntries.filter(e => isThisWeek(e.date)).reduce((s,e) => s + e.amount, 0);
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
 
-  const grid = CATS.map(c =>
-    `<button class="cat-btn${state.selectedCat===c.id?' selected':''}" onclick="selectCat('${c.id}')">
-      <span class="cat-icon">${c.icon}</span>
-      <span class="cat-name">${c.name}</span>
-    </button>`
-  ).join('');
+function renderDashboard(m, idx) {
+  const income = calcIncome(m);
+  const fixed = calcFixed(m);
+  const variable = calcVariable(m);
+  const cc = calcCC(m);
+  const savings = calcSavings(m);
+  const holidays = calcHolidays(m);
+  const net = calcNet(m);
+  const totalOut = fixed + variable + cc + savings + holidays;
+
+  const varTracking = calcVarTracking(m);
+  const fixedTracking = calcFixedTracking(m);
+  const holTracking = calcHolidayTracking(m);
+
+  const totalAccounts = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+
+  const budgetUsedPct = income > 0 ? Math.min(100, (totalOut / income) * 100) : 0;
+  const varPct = variable > 0 ? Math.min(110, varTracking / variable * 100) : 0;
+  const fixPct = fixed > 0 ? Math.min(110, fixedTracking / fixed * 100) : 0;
+
+  const topCats = VAR_CATS
+    .map(c => ({ name: c, spent: parseFloat(m.variable[c]?.tracking)||0, budget: parseFloat(m.variable[c]?.budget)||0 }))
+    .filter(x => x.spent > 0)
+    .sort((a,b) => b.spent - a.spent)
+    .slice(0, 5);
 
   return `
-    <div class="kpi-row">
-      <div class="kpi"><div class="kpi-val neutral">${fmt(today)}</div><div class="kpi-lbl">Today</div></div>
-      <div class="kpi"><div class="kpi-val neutral">${fmt(week)}</div><div class="kpi-lbl">This week</div></div>
-      <div class="kpi"><div class="kpi-val neutral">${fmt(total)}</div><div class="kpi-lbl">${MONTHS[state.currentMonth]} total</div></div>
+  <div class="dash-hero">
+    <div class="month-name">${MONTH_FULL[idx]} 2026</div>
+    <div class="net-label">Net Surplus / (Deficit)</div>
+    <div class="net-val ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmtN(net)}</div>
+    <div class="meta">
+      <div class="meta-item"><div class="ml">Income</div><div class="mv">${fmt(income)}</div></div>
+      <div class="meta-item"><div class="ml">Outgoings</div><div class="mv">${fmt(totalOut)}</div></div>
+      <div class="meta-item"><div class="ml">Carry-fwd</div><div class="mv">${fmt(m.carryForward)}</div></div>
     </div>
+  </div>
 
-    <div id="amount-panel">
-      <div style="font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">
-        ${state.selectedCat ? CATS.find(c=>c.id===state.selectedCat)?.icon + ' ' + CATS.find(c=>c.id===state.selectedCat)?.name : 'Select a category below'}
-      </div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:2px;">
-        <span style="font-size:24px;font-weight:300;opacity:.5;line-height:1;">£</span>
-        <input id="amount-input" type="number" inputmode="decimal" placeholder="0.00" step="0.01" min="0">
-      </div>
-      <input id="note-input" type="text" placeholder="Note (optional — e.g. Pret lunch)" maxlength="60">
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="sl">Fixed Costs</div>
+      <div class="sv">${fmt(fixed)}</div>
+      <div class="ss">${fmt(fixedTracking)} tracked</div>
+      <div class="prog"><div class="prog-fill" style="width:${fixPct}%;background:${fixPct>90?'var(--amber)':'var(--accent)'}"></div></div>
     </div>
-
-    <button class="btn-primary" onclick="logExpense()">+ Log expense</button>
-
-    <div style="margin-top:16px;">
-      <div class="card-title">Category</div>
-      <div class="cat-grid">${grid}</div>
+    <div class="stat-card">
+      <div class="sl">Variable</div>
+      <div class="sv">${fmt(variable)}</div>
+      <div class="ss">${fmt(varTracking)} tracked</div>
+      <div class="prog"><div class="prog-fill" style="width:${varPct}%;background:${varPct>90?'var(--red)':varPct>75?'var(--amber)':'var(--green)'}"></div></div>
     </div>
-  `;
-}
+    <div class="stat-card">
+      <div class="sl">Holidays</div>
+      <div class="sv">${fmt(holidays)}</div>
+      <div class="ss">${fmt(holTracking)} tracked</div>
+      <div class="prog"><div class="prog-fill" style="width:${holidays>0?Math.min(100,holTracking/holidays*100):0}%;background:var(--accent)"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="sl">Savings</div>
+      <div class="sv">${fmt(savings)}</div>
+      <div class="ss">CC payments ${fmt(cc)}</div>
+      <div class="prog"><div class="prog-fill" style="width:${income>0?Math.min(100,savings/income*100):0}%;background:var(--green)"></div></div>
+    </div>
+  </div>
 
-function selectCat(id) {
-  state.selectedCat = state.selectedCat === id ? null : id;
-  render();
-  // Re-focus amount
-  setTimeout(() => { const a = document.getElementById('amount-input'); if(a) a.focus(); }, 50);
-}
-
-function logExpense() {
-  const amt = parseFloat(document.getElementById('amount-input')?.value || 0);
-  const note = document.getElementById('note-input')?.value?.trim() || '';
-  if (!state.selectedCat) { showToast('⚠️ Pick a category first'); return; }
-  if (!amt || amt <= 0) { showToast('⚠️ Enter an amount'); return; }
-  const cat = CATS.find(c => c.id === state.selectedCat);
-  state.entries.push({ id: uid(), month: state.currentMonth, cat: cat.name, icon: cat.icon, amount: amt, note, date: todayStr() });
-  save();
-  state.selectedCat = null;
-  showToast('✓ Logged ' + fmt(amt));
-  render();
-}
-
-// ── ENTRIES TAB ──────────────────────────────────────────────────────────
-function renderEntries() {
-  const monthEntries = state.entries.filter(e => e.month === state.currentMonth).slice().reverse();
-  if (!monthEntries.length) return `
-    <div class="empty-state"><div class="empty-icon">📋</div>No entries for ${FULL_MONTHS[state.currentMonth]} yet.<br>Switch to Log to add some.</div>`;
-
-  const byDay = {};
-  monthEntries.forEach(e => { (byDay[e.date] = byDay[e.date]||[]).push(e); });
-
-  return Object.entries(byDay).map(([date, items]) => {
-    const dayTotal = items.reduce((s,e)=>s+e.amount,0);
-    const label = formatDate(date);
-    const rows = items.map(e => `
-      <div class="entry-item">
-        <div class="entry-icon">${e.icon}</div>
-        <div class="entry-info">
-          <div class="entry-cat">${e.cat}</div>
-          ${e.note ? `<div class="entry-note">${e.note}</div>` : ''}
-        </div>
-        <div class="entry-amount">${fmt(e.amount)}</div>
-        <button class="entry-del" onclick="deleteEntry('${e.id}')">×</button>
-      </div>`).join('');
-    return `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div class="card-title" style="margin-bottom:0">${label}</div>
-          <div style="font-size:13px;font-weight:700;color:var(--coral)">${fmt(dayTotal)}</div>
-        </div>
-        ${rows}
-      </div>`;
-  }).join('');
-}
-
-function deleteEntry(id) {
-  state.entries = state.entries.filter(e => e.id !== id);
-  save(); render();
-}
-
-// ── HOLIDAYS TAB ─────────────────────────────────────────────────────────
-function renderHolidays() {
-  const monthTrips = state.trips.filter(t => t.monthIdx === state.currentMonth);
-
-  const tripCards = monthTrips.map(trip => {
-    const total = trip.expenses.reduce((s,e)=>s+e.amount,0);
-    const breakdown = {};
-    HOL_CATS.forEach(c => { breakdown[c] = trip.expenses.filter(e=>e.cat===c).reduce((s,e)=>s+e.amount,0); });
-    const topCats = HOL_CATS.filter(c=>breakdown[c]>0);
-
-    const expenseRows = trip.expenses.slice().reverse().map(e => `
-      <div class="hol-entry">
-        <span class="hol-cat-tag">${e.cat}</span>
-        <span class="hol-note">${e.note||'—'}</span>
-        <span class="hol-amount">${fmt(e.amount)}</span>
-        <button class="hol-del" onclick="deleteHolExp('${trip.id}','${e.id}')">×</button>
-      </div>`).join('');
-
-    const kpiCats = ['Flights','Accommodation','Food & drink'];
-    const kpis = kpiCats.map(c => `
-      <div class="hol-kpi">
-        <div class="hol-kpi-val">${fmt(breakdown[c])}</div>
-        <div class="hol-kpi-lbl">${c}</div>
-      </div>`).join('');
-
-    return `
-      <div class="holiday-card" id="trip-${trip.id}">
-        <div class="holiday-header" onclick="toggleTrip('${trip.id}')">
-          <div class="holiday-name-row">
-            <span style="font-size:20px">✈️</span>
-            <span class="holiday-name">${trip.name}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="holiday-total">${fmt(total)}</span>
-            <span class="chevron open" id="chev-${trip.id}">▼</span>
-          </div>
-        </div>
-        <div class="holiday-body" id="body-${trip.id}">
-          <div class="hol-breakdown" style="margin-top:8px;">${kpis}</div>
-
-          <div class="hol-expenses-list" id="list-${trip.id}">
-            ${expenseRows || '<div style="color:var(--muted);font-size:12px;padding:8px 0;">No expenses yet — add below</div>'}
-          </div>
-
-          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
-            <div style="font-size:11px;color:var(--teal2);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">Add expense</div>
-            <select class="hol-cat-select" id="hcat-${trip.id}">
-              ${HOL_CATS.map(c=>`<option>${c}</option>`).join('')}
-            </select>
-            <div class="add-hol-expense">
-              <input class="hol-input" placeholder="Description" id="hnote-${trip.id}" maxlength="50">
-              <input class="hol-input hol-amount-input" type="number" inputmode="decimal" placeholder="£0" step="0.01" min="0" id="hamt-${trip.id}">
-              <button class="hol-add-btn" onclick="addHolExp('${trip.id}')">+</button>
-            </div>
-          </div>
-
-          <button class="btn-secondary" style="margin-top:8px;color:var(--coral);border-color:var(--coral);" onclick="deleteTrip('${trip.id}')">Remove trip</button>
-        </div>
-      </div>`;
-  }).join('');
-
-  const allMonthTotal = monthTrips.reduce((s,t)=>s+t.expenses.reduce((ss,e)=>ss+e.amount,0),0);
-
-  return `
-    ${monthTrips.length ? `
-      <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Holiday spending — ${FULL_MONTHS[state.currentMonth]}</div>
-        <div class="kpi-row">
-          <div class="kpi"><div class="kpi-val" style="color:var(--amber)">${fmt(allMonthTotal)}</div><div class="kpi-lbl">Total</div></div>
-          <div class="kpi"><div class="kpi-val neutral">${monthTrips.length}</div><div class="kpi-lbl">Trips</div></div>
-          <div class="kpi"><div class="kpi-val neutral">${monthTrips.reduce((s,t)=>s+t.expenses.length,0)}</div><div class="kpi-lbl">Expenses</div></div>
-        </div>
-      </div>` : ''}
-
-    <button class="add-trip-btn" onclick="openModal()">✈️ + Add a trip for ${MONTHS[state.currentMonth]}</button>
-
-    ${tripCards || `<div class="empty-state"><div class="empty-icon">✈️</div>No trips logged for ${FULL_MONTHS[state.currentMonth]}.<br>Tap above to add one.</div>`}
-  `;
-}
-
-function toggleTrip(id) {
-  const body = document.getElementById('body-'+id);
-  const chev = document.getElementById('chev-'+id);
-  body.classList.toggle('collapsed');
-  chev.classList.toggle('open');
-}
-
-function addHolExp(tripId) {
-  const cat  = document.getElementById('hcat-'+tripId)?.value;
-  const note = document.getElementById('hnote-'+tripId)?.value?.trim()||'';
-  const amt  = parseFloat(document.getElementById('hamt-'+tripId)?.value||0);
-  if (!amt || amt<=0) { showToast('⚠️ Enter an amount'); return; }
-  const trip = state.trips.find(t=>t.id===tripId);
-  if (!trip) return;
-  trip.expenses.push({ id:uid(), cat, note, amount:amt, date:todayStr() });
-  save(); render();
-  showToast('✓ Added ' + fmt(amt));
-}
-
-function deleteHolExp(tripId, expId) {
-  const trip = state.trips.find(t=>t.id===tripId);
-  if (trip) { trip.expenses = trip.expenses.filter(e=>e.id!==expId); save(); render(); }
-}
-
-function deleteTrip(id) {
-  state.trips = state.trips.filter(t=>t.id!==id);
-  save(); render();
-}
-
-// ── SUMMARY / TRANSFER TAB ───────────────────────────────────────────────
-function renderSummary() {
-  const m = state.currentMonth;
-  const entries = state.entries.filter(e => e.month === m);
-  const trips = state.trips.filter(t => t.monthIdx === m);
-
-  // Roll up by spreadsheet category
-  const catMap = {
-    'Groceries':   'Groceries & supermarket',
-    'Eating out':  'Eating out / restaurants',
-    'Takeaway':    'Takeaways / Deliveroo',
-    'Coffee':      'Coffee shops',
-    'Bars & nights':'Alcohol / bars / nights out',
-    'Transport':   'Public transport',
-    'Taxi / Uber': 'Taxis / Uber',
-    'Petrol':      'Petrol / diesel',
-    'Clothing':    'Clothing & footwear',
-    'Grooming':    'Haircut / grooming / beauty',
-    'Health':      'Health & pharmacy',
-    'Kids':        'Kids — activities / clothes',
-    'Gifts':       'Gifts & celebrations',
-    'Home & repairs':'Home maintenance & repairs',
-    'Electronics': 'Electronics / gadgets',
-    'Subscriptions':'Streaming & subscriptions',
-    'Personal care':'Personal care & wellbeing',
-    'Other':       'Miscellaneous',
-  };
-
-  const totals = {};
-  entries.forEach(e => { totals[e.cat] = (totals[e.cat]||0) + e.amount; });
-  const grand = entries.reduce((s,e)=>s+e.amount,0);
-
-  // Holiday breakdown
-  const holTotals = {};
-  HOL_CATS.forEach(c => {
-    holTotals[c] = trips.reduce((s,t) =>
-      s + t.expenses.filter(e=>e.cat===c).reduce((ss,e)=>ss+e.amount,0), 0);
-  });
-  const holGrand = trips.reduce((s,t)=>s+t.expenses.reduce((ss,e)=>ss+e.amount,0),0);
-
-  const varRows = Object.entries(totals).map(([cat, amt]) => `
-    <div class="transfer-cat">
-      <span class="transfer-label">${catMap[cat]||cat}</span>
-      <span class="transfer-value" style="color:var(--coral)">${fmt(amt)}</span>
-    </div>`).join('');
-
-  const holRows = HOL_CATS.filter(c=>holTotals[c]>0).map(c => `
-    <div class="transfer-cat">
-      <span class="transfer-label">${c}</span>
-      <span class="transfer-value" style="color:var(--amber)">${fmt(holTotals[c])}</span>
-    </div>`).join('');
-
-  // Weekly breakdown for motivation
-  const weeks = ['Week 1','Week 2','Week 3','Week 4'];
-  const weekTotals = [0,0,0,0];
-  entries.forEach(e => {
-    const d = parseInt(e.date.split('-')[2])||1;
-    const w = Math.min(Math.floor((d-1)/7), 3);
-    weekTotals[w] += e.amount;
-  });
-
-  const weekBars = weekTotals.map((v,i) => `
-    <div class="kpi">
-      <div class="kpi-val" style="color:var(--teal2);font-size:13px">${fmt(v)}</div>
-      <div class="kpi-lbl">${weeks[i]}</div>
-    </div>`).join('');
-
-  return `
+  ${topCats.length > 0 ? `
+  <div class="section">
     <div class="card">
-      <div class="card-title">📋 Transfer to spreadsheet — ${FULL_MONTHS[m]}</div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;">
-        Open your Excel tracker, go to the <strong style="color:var(--text)">${FULL_MONTHS[m]}</strong> tab, and enter these totals into Section 3 (Variable) and Section 6 (Holidays).
-      </p>
-
-      <div class="section-divider">📦 Variable spending (Section 3)</div>
-      ${varRows || '<div style="color:var(--muted);font-size:12px;padding:8px 0;">Nothing logged yet</div>'}
-      <div class="transfer-cat" style="margin-top:4px;padding-top:12px;border-top:1.5px solid var(--teal)">
-        <span style="font-size:13px;font-weight:700;">TOTAL VARIABLE</span>
-        <span style="font-size:16px;font-weight:800;color:var(--coral)">${fmt(grand)}</span>
-      </div>
+      <div class="card-header"><h2>Top Spending Categories</h2></div>
+      ${topCats.map(c => {
+        const pct = c.budget > 0 ? Math.min(110, c.spent / c.budget * 100) : 100;
+        const cls = c.budget > 0 ? (pct > 90 ? 'over' : pct > 70 ? 'warn' : 'ok') : 'warn';
+        return `<div class="prog-row">
+          <div class="pr-top">
+            <span class="pr-label">${c.name}</span>
+            <span class="pr-vals">${fmt(c.spent)}${c.budget > 0 ? ' / ' + fmt(c.budget) : ''}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill ${cls}" style="width:${Math.min(100,pct)}%"></div></div>
+        </div>`;
+      }).join('')}
     </div>
+  </div>` : ''}
 
-    ${holGrand > 0 ? `
+  <div class="section">
     <div class="card">
-      <div class="card-title">✈️ Holiday costs (Section 6)</div>
-      ${trips.map(t=>`
-        <div style="font-size:12px;font-weight:700;color:var(--amber);padding:6px 0 4px;">${t.name}</div>
-        ${HOL_CATS.filter(c=>t.expenses.filter(e=>e.cat===c).length>0).map(c=>`
-          <div class="transfer-cat" style="padding:7px 0;">
-            <span class="transfer-label" style="padding-left:8px;">${c}</span>
-            <span style="font-size:13px;font-weight:600;color:var(--amber)">
-              ${fmt(t.expenses.filter(e=>e.cat===c).reduce((s,e)=>s+e.amount,0))}
-            </span>
+      <div class="card-header"><h2>Account Balances</h2></div>
+      <div class="account-grid">
+        ${ACCOUNTS.map(a => `
+          <div class="account-chip">
+            <div class="ac-name">${a}</div>
+            <div class="ac-val" id="dash-acc-${a.replace(/ /g,'_')}">${fmt(m.accounts[a])}</div>
           </div>`).join('')}
-        <div class="transfer-cat" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
-          <span style="font-size:12px;font-weight:700;">Trip total</span>
-          <span style="font-size:14px;font-weight:800;color:var(--amber)">
-            ${fmt(t.expenses.reduce((s,e)=>s+e.amount,0))}
-          </span>
-        </div>`).join('<div style="height:8px"></div>')}
-    </div>` : ''}
-
-    <div class="card">
-      <div class="card-title">📅 Week-by-week breakdown</div>
-      <div class="kpi-row">${weekBars}</div>
+      </div>
+      <div class="total-row">
+        <span class="tl">Total Cash</span>
+        <span class="tv">${fmt(totalAccounts)}</span>
+      </div>
     </div>
+  </div>
 
+  <div class="section">
     <div class="card">
-      <div class="card-title">📊 This month by category</div>
-      ${Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([cat,amt]) => {
-        const pct = grand > 0 ? (amt/grand*100).toFixed(0) : 0;
-        return `
-          <div style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:12px;">${CATS.find(c=>c.name===cat)?.icon||''} ${cat}</span>
-              <span style="font-size:12px;font-weight:700;">${fmt(amt)} <span style="color:var(--muted)">(${pct}%)</span></span>
+      <div class="card-header"><h2>Available to Spend</h2><span class="chip pos">${fmt(Math.max(0,income - fixed - cc - savings))}</span></div>
+      <div class="card-body" style="font-size:12px;color:var(--text3)">Income minus fixed costs, CC payments and savings. Excludes variable &amp; holidays.</div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-bottom:0">
+    <div class="card">
+      <div class="card-header"><h2>Annual Overview</h2></div>
+      ${MONTHS.map((mn, i) => {
+        const md = state.data[String(i)];
+        if (!md) return `<div class="annual-row"><span class="ar-month">${mn}</span><span class="ar-net" style="color:var(--text3)">—</span></div>`;
+        const n = calcNet(md);
+        return `<div class="annual-row"><span class="ar-month">${mn}</span><span class="ar-net ${n>=0?'pos':'neg'}">${n>=0?'+':''}${fmtN(n)}</span></div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
+}
+
+// ── EXPENSES ─────────────────────────────────────────────────────────────────
+
+function renderExpenses(m, idx) {
+  const byDate = {};
+  [...m.expenses].sort((a,b) => b.date.localeCompare(a.date)).forEach(e => {
+    const d = e.date || 'Unknown';
+    if (!byDate[d]) byDate[d] = [];
+    byDate[d].push(e);
+  });
+
+  const totalSpent = m.expenses.reduce((a,e) => a + (parseFloat(e.cost)||0), 0);
+
+  return `
+  <div class="add-expense">
+    <h2>Log Expense</h2>
+    <div class="input-row">
+      <div class="input-group" style="flex:2">
+        <label>Description</label>
+        <input type="text" id="exp-name" placeholder="e.g. Lunch with Tom">
+      </div>
+      <div class="input-group">
+        <label>Amount (£)</label>
+        <input type="number" id="exp-cost" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Category</label>
+        <select id="exp-cat">
+          <optgroup label="Variable">
+            ${VAR_CATS.map(c => `<option>${c}</option>`).join('')}
+          </optgroup>
+          <optgroup label="Fixed">
+            ${FIXED_CATS.map(c => `<option>${c}</option>`).join('')}
+          </optgroup>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="exp-date" value="${new Date().toISOString().split('T')[0]}">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Account</label>
+        <select id="exp-account">
+          <option value="">— select —</option>
+          ${ACCOUNTS.map(a => `<option>${a}</option>`).join('')}
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Holiday trip</label>
+        <select id="exp-holiday">
+          <option value="">None</option>
+          ${m.holidays.map(h => `<option>${h.dest}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addExpense(${idx})">+ Add Expense</button>
+  </div>
+
+  <div class="summary-bar">
+    <div class="sb-item"><div class="sb-label">Total logged</div><div class="sb-val">${m.expenses.length} items</div></div>
+    <div class="sb-item"><div class="sb-label">Amount</div><div class="sb-val">${fmt(totalSpent)}</div></div>
+  </div>
+
+  ${Object.keys(byDate).length === 0 ? `
+    <div class="empty"><div class="e-icon">📝</div>No expenses logged yet for ${MONTH_FULL[idx]}.</div>` :
+    Object.entries(byDate).map(([date, exps]) => {
+      const d = new Date(date);
+      const dayLabel = isNaN(d) ? date : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const dayTotal = exps.reduce((a,e) => a + (parseFloat(e.cost)||0), 0);
+      return `
+      <div class="day-group">
+        <div class="day-label" style="display:flex;justify-content:space-between">${dayLabel}<span>${fmt(dayTotal)}</span></div>
+        ${exps.map((e, ei) => {
+          const globalIdx = m.expenses.indexOf(e);
+          return `<div class="expense-item">
+            <div class="ei-left">
+              <div class="ei-name">${e.name}</div>
+              <div class="ei-meta">${e.cat}${e.account ? ' · ' + e.account : ''}${e.holiday ? ' · ✈️ ' + e.holiday : ''}</div>
             </div>
-            <div style="height:5px;background:var(--surface2);border-radius:4px;">
-              <div style="height:5px;width:${pct}%;background:var(--teal);border-radius:4px;transition:width .4s;"></div>
+            <div class="ei-right">
+              <span class="ei-amount">${fmt(e.cost)}</span>
+              <button class="ei-del" onclick="deleteExpense(${idx},${globalIdx})">×</button>
             </div>
           </div>`;
-      }).join('')||'<div style="color:var(--muted);font-size:12px;padding:4px 0;">No entries yet</div>'}
+        }).join('')}
+      </div>`;
+    }).join('')
+  }
+  <div style="height:12px"></div>`;
+}
+
+function addExpense(idx) {
+  const name = document.getElementById('exp-name').value.trim();
+  const cost = parseFloat(document.getElementById('exp-cost').value);
+  const cat = document.getElementById('exp-cat').value;
+  const date = document.getElementById('exp-date').value;
+  const account = document.getElementById('exp-account').value;
+  const holiday = document.getElementById('exp-holiday').value;
+
+  if (!name || isNaN(cost) || cost <= 0) { alert('Please enter a description and amount.'); return; }
+
+  const m = getMonth(idx);
+  m.expenses.push({ name, cost, cat, date, account, holiday });
+
+  // Auto-update tracking
+  if (VAR_CATS.includes(cat)) m.variable[cat].tracking = (parseFloat(m.variable[cat].tracking)||0) + cost;
+  else if (FIXED_CATS.includes(cat)) m.fixed[cat].tracking = (parseFloat(m.fixed[cat].tracking)||0) + cost;
+
+  saveState();
+  render();
+}
+
+function deleteExpense(idx, ei) {
+  const m = getMonth(idx);
+  const exp = m.expenses[ei];
+  if (!exp) return;
+  // Reverse tracking
+  const cost = parseFloat(exp.cost)||0;
+  if (VAR_CATS.includes(exp.cat)) m.variable[exp.cat].tracking = Math.max(0, (parseFloat(m.variable[exp.cat]?.tracking)||0) - cost);
+  else if (FIXED_CATS.includes(exp.cat)) m.fixed[exp.cat].tracking = Math.max(0, (parseFloat(m.fixed[exp.cat]?.tracking)||0) - cost);
+  m.expenses.splice(ei, 1);
+  saveState();
+  render();
+}
+
+// ── MONTH EDITOR ──────────────────────────────────────────────────────────────
+
+function renderMonth(m, idx) {
+  const tabs = [
+    { key: 'income', label: '💷 Income' },
+    { key: 'fixed', label: '🏠 Fixed' },
+    { key: 'variable', label: '🛒 Variable' },
+    { key: 'credit', label: '💳 Credit' },
+    { key: 'savings', label: '💰 Savings' },
+    { key: 'accounts', label: '🏦 Accounts' },
+    { key: 'focus', label: '🎯 Focus' },
+  ];
+
+  const tab = state.monthTab;
+  let body = '';
+
+  if (tab === 'income') body = renderIncomeTab(m, idx);
+  else if (tab === 'fixed') body = renderFixedTab(m, idx);
+  else if (tab === 'variable') body = renderVariableTab(m, idx);
+  else if (tab === 'credit') body = renderCreditTab(m, idx);
+  else if (tab === 'savings') body = renderSavingsTab(m, idx);
+  else if (tab === 'accounts') body = renderAccountsTab(m, idx);
+  else if (tab === 'focus') body = renderFocusTab(m, idx);
+
+  return `
+  <div class="sub-tabs">
+    ${tabs.map(t => `<button class="sub-tab ${state.monthTab===t.key?'active':''}" onclick="switchMonthTab('${t.key}')">${t.label}</button>`).join('')}
+  </div>
+  ${body}`;
+}
+
+function switchMonthTab(tab) {
+  // Save any pending inputs first
+  saveMonthInputs();
+  state.monthTab = tab;
+  render();
+}
+
+function renderIncomeTab(m, idx) {
+  const total = calcIncome(m);
+  return `
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Income Sources</h2><span class="chip pos">${fmt(total)}</span></div>
+      ${INCOME_CATS.map(c => `
+        <div class="editable-row">
+          <label>${c}</label>
+          <input type="number" class="income-input" data-cat="${c}" value="${m.income[c]||''}" placeholder="0" step="0.01">
+        </div>`).join('')}
+      <div class="total-row"><span class="tl">Total Income</span><span class="tv">${fmt(total)}</span></div>
     </div>
+  </div>
+  <div class="notice">Carry-forward from ${idx>0?MONTHS[idx-1]:'previous'}: <strong>${fmt(m.carryForward)}</strong></div>
+  <div style="height:12px"></div>`;
+}
 
-    <div class="card" style="background:rgba(13,115,119,.08);border-color:var(--teal);">
-      <div class="card-title" style="color:var(--teal2)">🔁 Transfer checklist</div>
-      ${['Variable spending entered in Section 3','Holiday costs entered in Section 6','Credit card statement amounts updated','Savings contributions confirmed'].map(item=>`
-        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;">
-          <input type="checkbox" style="width:18px;height:18px;accent-color:var(--teal);">
-          <span style="font-size:13px;">${item}</span>
-        </label>`).join('')}
+function renderFixedTab(m, idx) {
+  const totalBudget = calcFixed(m);
+  const totalTracking = calcFixedTracking(m);
+  return `
+  <div class="section">
+    <div class="notice" style="margin:12px 0 0 0">Budget = monthly commitment · Tracking = amount paid so far</div>
+    <div class="card" style="margin-top:8px">
+      <div class="card-header">
+        <h2>Fixed Costs</h2>
+        <div style="font-size:12px;color:var(--text3)">Budget / Tracking</div>
+      </div>
+      ${FIXED_CATS.map(c => {
+        const v = m.fixed[c] || { budget: 0, tracking: 0 };
+        const pct = v.budget > 0 ? Math.min(110, v.tracking / v.budget * 100) : 0;
+        return `<div class="editable-row">
+          <label>${c}</label>
+          <div class="budget-pair">
+            <input type="number" class="fixed-budget" data-cat="${c}" value="${v.budget||''}" placeholder="0" step="0.01" title="Budget">
+            <span class="pair-divider">/</span>
+            <input type="number" class="fixed-tracking" data-cat="${c}" value="${v.tracking||''}" placeholder="0" step="0.01" title="Tracking">
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="total-row">
+        <span class="tl">Total Fixed</span>
+        <span class="tv">${fmt(totalBudget)} / ${fmt(totalTracking)}</span>
+      </div>
     </div>
-
-    <button class="btn-secondary" onclick="if(confirm('Clear all entries for ${FULL_MONTHS[m]}? This cannot be undone.')){clearMonth()}">
-      🗑 Clear ${MONTHS[m]} entries after transfer
-    </button>
-  `;
+  </div>
+  <div style="height:12px"></div>`;
 }
 
-function clearMonth() {
-  const m = state.currentMonth;
-  state.entries = state.entries.filter(e=>e.month!==m);
-  state.trips = state.trips.filter(t=>t.monthIdx!==m);
-  save(); showToast('✓ Cleared'); render();
+function renderVariableTab(m, idx) {
+  const totalBudget = calcVariable(m);
+  const totalTracking = calcVarTracking(m);
+  return `
+  <div class="section">
+    <div class="notice" style="margin:12px 0 0 0">Budget = target · Tracking = spent so far this month</div>
+    <div class="card" style="margin-top:8px">
+      <div class="card-header">
+        <h2>Variable Spending</h2>
+        <div style="font-size:12px;color:var(--text3)">Budget / Tracking</div>
+      </div>
+      ${VAR_CATS.map(c => {
+        const v = m.variable[c] || { budget: 0, tracking: 0 };
+        const pct = v.budget > 0 ? v.tracking / v.budget * 100 : (v.tracking > 0 ? 100 : 0);
+        const cls = v.budget > 0 ? (pct > 100 ? 'over' : pct > 80 ? 'warn' : 'ok') : (v.tracking>0?'warn':'');
+        return `
+        <div class="prog-row" style="padding-top:10px;padding-bottom:10px">
+          <div class="pr-top" style="margin-bottom:6px">
+            <span class="pr-label" style="font-size:13px;color:var(--text)">${c}</span>
+            <span class="pr-vals" style="font-size:12px;color:var(--text3)">${fmt(v.tracking)} / ${fmt(v.budget)}</span>
+          </div>
+          ${v.budget>0||v.tracking>0 ? `<div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill ${cls}" style="width:${Math.min(100,pct)}%"></div></div>` : ''}
+          <div style="display:flex;gap:6px">
+            <input type="number" class="var-budget" data-cat="${c}" value="${v.budget||''}" placeholder="Budget" step="0.01" style="flex:1;padding:5px 8px;font-size:12px">
+            <input type="number" class="var-tracking" data-cat="${c}" value="${v.tracking||''}" placeholder="Tracking" step="0.01" style="flex:1;padding:5px 8px;font-size:12px">
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="total-row">
+        <span class="tl">Total Variable</span>
+        <span class="tv">${fmt(totalBudget)} / ${fmt(totalTracking)}</span>
+      </div>
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
 }
 
-// ── Modal ────────────────────────────────────────────────────────────────
-function openModal() {
-  document.getElementById('modal-overlay').classList.add('open');
-  setTimeout(() => document.getElementById('trip-name-input').focus(), 100);
-}
-function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('open');
-  document.getElementById('trip-name-input').value = '';
-  document.getElementById('trip-month-select').value = '';
-}
-function addTrip() {
-  const name = document.getElementById('trip-name-input').value.trim();
-  if (!name) { showToast('⚠️ Add a trip name'); return; }
-  state.trips.push({ id:uid(), name, monthIdx: state.currentMonth, expenses:[] });
-  save(); closeModal(); render();
-  showToast('✓ Trip added');
-}
-
-// ── Attach listeners for log tab ─────────────────────────────────────────
-function attachListeners() {
-  // Allow enter on amount to jump to note
-  const amt = document.getElementById('amount-input');
-  const note = document.getElementById('note-input');
-  if (amt) amt.addEventListener('keydown', e => { if(e.key==='Enter'&&note) note.focus(); });
-  if (note) note.addEventListener('keydown', e => { if(e.key==='Enter') logExpense(); });
-}
-
-// ── Toast ────────────────────────────────────────────────────────────────
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+function renderCreditTab(m, idx) {
+  const total = calcCC(m);
+  return `
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Credit Cards &amp; Loans</h2><span class="chip neg">${fmt(total)} due</span></div>
+      ${m.creditCards.map((cc, i) => `
+        <div class="cc-row">
+          <div class="cc-name"><input type="text" class="cc-name-input" data-idx="${i}" value="${cc.name}" placeholder="Card name" style="background:transparent;border:none;color:var(--text);font-size:14px;font-weight:600;padding:0;width:100%"></div>
+          <div class="cc-fields">
+            <div class="cc-field"><label>Statement balance</label><input type="number" class="cc-field-input" data-idx="${i}" data-field="statement" value="${cc.statement||''}" placeholder="0"></div>
+            <div class="cc-field"><label>Minimum due</label><input type="number" class="cc-field-input" data-idx="${i}" data-field="minDue" value="${cc.minDue||''}" placeholder="0"></div>
+            <div class="cc-field"><label>Paying this month</label><input type="number" class="cc-field-input" data-idx="${i}" data-field="paying" value="${cc.paying||''}" placeholder="0"></div>
+            <div class="cc-field"><label>Interest rate (%)</label><input type="number" class="cc-field-input" data-idx="${i}" data-field="rate" value="${cc.rate||''}" placeholder="0"></div>
+            <div class="cc-field"><label>Outstanding balance</label><input type="number" class="cc-field-input" data-idx="${i}" data-field="outstanding" value="${cc.outstanding||''}" placeholder="0"></div>
+          </div>
+        </div>`).join('')}
+      <div style="padding:10px 14px;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="addCreditCard(${idx})">+ Add Card</button>
+        ${m.creditCards.length > 0 ? `<button class="btn btn-sm" style="background:rgba(255,59,48,0.15);color:var(--red)" onclick="removeCreditCard(${idx})">Remove Last</button>` : ''}
+      </div>
+      <div class="total-row"><span class="tl">Total Payments</span><span class="tv">${fmt(total)}</span></div>
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
 }
 
-// ── Date helpers ─────────────────────────────────────────────────────────
-function todayStr() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function formatDate(str) {
-  const [y,m,d] = str.split('-');
-  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const dt = new Date(y,m-1,d);
-  const today = todayStr();
-  if (str===today) return 'Today';
-  const yest = new Date(); yest.setDate(yest.getDate()-1);
-  const yesterdayStr = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
-  if (str===yesterdayStr) return 'Yesterday';
-  return `${days[dt.getDay()]} ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-}
-function isThisWeek(dateStr) {
-  const d = new Date(dateStr); const now = new Date();
-  const weekAgo = new Date(); weekAgo.setDate(now.getDate()-7);
-  return d >= weekAgo && d <= now;
+function renderSavingsTab(m, idx) {
+  const total = calcSavings(m);
+  const income = calcIncome(m);
+  const rate = income > 0 ? (total / income * 100).toFixed(1) : 0;
+  return `
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Savings &amp; Investments</h2><span class="chip pos">${fmt(total)}</span></div>
+      ${SAVINGS_CATS.map(c => `
+        <div class="savings-row">
+          <label>${c}</label>
+          <input type="number" class="savings-input" data-cat="${c}" value="${m.savings[c]||''}" placeholder="0" step="0.01">
+        </div>`).join('')}
+      <div class="total-row"><span class="tl">Total Savings</span><span class="tv">${fmt(total)} <span style="font-size:12px;color:var(--green)">(${rate}% of income)</span></span></div>
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
 }
 
-// ── Init ─────────────────────────────────────────────────────────────────
-buildMonthStrip();
+function renderAccountsTab(m, idx) {
+  const total = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+  return `
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Current Cash Balances</h2></div>
+      ${ACCOUNTS.map(a => `
+        <div class="editable-row">
+          <label>${a}</label>
+          <input type="number" class="account-input" data-account="${a}" value="${m.accounts[a]||''}" placeholder="0" step="0.01">
+        </div>`).join('')}
+      <div class="total-row"><span class="tl">Total Cash</span><span class="tv">${fmt(total)}</span></div>
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
+}
+
+function renderFocusTab(m, idx) {
+  const f = m.focus || {};
+  const items = [
+    { key: 'goal', emoji: '🎯', label: "This month's #1 financial goal" },
+    { key: 'habit', emoji: '⚡', label: 'One spending habit to reduce' },
+    { key: 'proud', emoji: '💚', label: "One thing I'm proud of last month" },
+    { key: 'upcoming', emoji: '📌', label: 'Upcoming big spend to plan for' },
+    { key: 'directDebits', emoji: '🔁', label: 'Direct debits to check/cancel' },
+    { key: 'reviewDate', emoji: '📅', label: 'Next review date' },
+  ];
+  return `
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Focus Helpers</h2></div>
+      ${items.map(item => `
+        <div class="focus-item">
+          <label><span class="fi-emoji">${item.emoji}</span>${item.label}</label>
+          <input type="text" class="focus-input" data-key="${item.key}" value="${(f[item.key]||'').replace(/"/g,'&quot;')}" placeholder="← type here">
+        </div>`).join('')}
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
+}
+
+// ── HOLIDAYS ─────────────────────────────────────────────────────────────────
+
+function renderHolidays(m, idx) {
+  const total = calcHolidays(m);
+  const tracking = calcHolidayTracking(m);
+
+  return `
+  <div style="margin:12px 12px 0;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:12px;color:var(--text3)">Total Budget</div>
+      <div style="font-size:22px;font-weight:700">${fmt(total)}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;color:var(--text3)">Tracked</div>
+      <div style="font-size:22px;font-weight:700;color:var(--accent)">${fmt(tracking)}</div>
+    </div>
+  </div>
+
+  ${m.holidays.length === 0 ? `<div class="empty"><div class="e-icon">✈️</div>No trips planned for ${MONTH_FULL[idx]} yet.</div>` :
+    m.holidays.map((h, hi) => {
+      const total = tripTotal(h);
+      const tracking = parseFloat(h.tracking)||0;
+      const pct = total > 0 ? Math.min(100, tracking/total*100) : 0;
+      return `
+      <div class="holiday-card">
+        <div class="hc-header">
+          <span class="hc-name">✈️ ${h.dest}</span>
+          <span class="hc-total">${fmt(total)}</span>
+        </div>
+        <div class="hc-body">
+          <div class="holiday-breakdown">
+            ${[['flights','🛫 Flights'],['accommodation','🏨 Stay'],['transport','🚗 Transport'],['food','🍽️ Food'],['activities','🎫 Activities']].map(([k,l]) => `
+              <div class="hb-item">
+                <div class="hb-label">${l}</div>
+                <div class="hb-val">${h[k]>0?fmt(h[k]):'—'}</div>
+              </div>`).join('')}
+          </div>
+          <div class="prog-bar"><div class="prog-fill ${pct>90?'over':pct>60?'warn':'ok'}" style="width:${pct}%"></div></div>
+          <div class="holiday-prog">
+            <span>${fmt(tracking)} tracked</span>
+            <span>${fmt(Math.max(0,total-tracking))} to come</span>
+          </div>
+          <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            ${[['flights','Flights (£)'],['accommodation','Stay (£)'],['transport','Transport (£)'],['food','Food & drink (£)'],['activities','Activities (£)'],['tracking','Tracking (£)']].map(([k,l]) => `
+              <div class="cc-field">
+                <label>${l}</label>
+                <input type="number" class="holiday-field" data-hi="${hi}" data-field="${k}" value="${h[k]||''}" placeholder="0" step="0.01">
+              </div>`).join('')}
+          </div>
+          <div style="margin-top:8px">
+            <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Trip name</label>
+            <input type="text" class="holiday-name" data-hi="${hi}" value="${h.dest}" style="font-size:13px">
+          </div>
+          <button class="btn btn-sm btn-danger" style="margin-top:8px;width:100%" onclick="removeHoliday(${idx},${hi})">Remove Trip</button>
+        </div>
+      </div>`;
+    }).join('')}
+
+  <div style="margin:12px 12px 0">
+    <div class="card" style="padding:14px">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px">Add Trip</div>
+      <div class="input-group" style="margin-bottom:8px"><label>Destination</label><input type="text" id="new-trip-name" placeholder="e.g. Ibiza"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+        ${[['flights','Flights'],['accommodation','Stay'],['transport','Transport'],['food','Food'],['activities','Activities']].map(([k,l]) => `
+          <div class="cc-field"><label>${l} (£)</label><input type="number" id="new-trip-${k}" placeholder="0" step="0.01"></div>`).join('')}
+      </div>
+      <button class="btn btn-primary" onclick="addHoliday(${idx})">+ Add Trip</button>
+    </div>
+  </div>
+  <div style="height:12px"></div>`;
+}
+
+function addHoliday(idx) {
+  const dest = document.getElementById('new-trip-name').value.trim();
+  if (!dest) { alert('Please enter a destination.'); return; }
+  const m = getMonth(idx);
+  m.holidays.push({
+    dest,
+    flights: parseFloat(document.getElementById('new-trip-flights').value)||0,
+    accommodation: parseFloat(document.getElementById('new-trip-accommodation').value)||0,
+    transport: parseFloat(document.getElementById('new-trip-transport').value)||0,
+    food: parseFloat(document.getElementById('new-trip-food').value)||0,
+    activities: parseFloat(document.getElementById('new-trip-activities').value)||0,
+    tracking: 0
+  });
+  saveState(); render();
+}
+
+function removeHoliday(idx, hi) {
+  const m = getMonth(idx);
+  m.holidays.splice(hi, 1);
+  saveState(); render();
+}
+
+// ── TRANSFER ─────────────────────────────────────────────────────────────────
+
+function renderTransfer(m, idx) {
+  const key = `${idx}`;
+  const checks = state.transferChecks[key] || {};
+
+  const income = calcIncome(m);
+  const fixed = calcFixed(m);
+  const fixedTracking = calcFixedTracking(m);
+  const variable = calcVariable(m);
+  const varTracking = calcVarTracking(m);
+  const cc = calcCC(m);
+  const savings = calcSavings(m);
+  const holidays = calcHolidays(m);
+  const net = calcNet(m);
+  const totalAccounts = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+
+  const sections = [
+    { id: 'income', label: '1 · INCOME', section: 'Section 1', desc: 'Total Income', val: `${fmt(income)}`, detail: INCOME_CATS.filter(c=>m.income[c]>0).map(c=>`${c}: ${fmt(m.income[c])}`).join(' · ') },
+    { id: 'fixed', label: '2 · FIXED COSTS', section: 'Section 2', desc: 'Budget / Tracking', val: `${fmt(fixed)} / ${fmt(fixedTracking)}`, detail: FIXED_CATS.filter(c=>m.fixed[c]?.budget>0).map(c=>`${c}: ${fmt(m.fixed[c].budget)}`).join(' · ') },
+    { id: 'variable', label: '3 · VARIABLE SPEND', section: 'Section 3', desc: 'Budget / Tracking', val: `${fmt(variable)} / ${fmt(varTracking)}`, detail: VAR_CATS.filter(c=>m.variable[c]?.budget>0||m.variable[c]?.tracking>0).map(c=>`${c}: ${fmt(m.variable[c].budget)} / ${fmt(m.variable[c].tracking)}`).join(' · ') },
+    { id: 'cc', label: '4 · CREDIT CARDS', section: 'Section 4', desc: 'Total payments', val: fmt(cc), detail: m.creditCards.filter(c=>c.paying>0).map(c=>`${c.name}: ${fmt(c.paying)}`).join(' · ') },
+    { id: 'savings', label: '5 · SAVINGS', section: 'Section 5', desc: 'Total savings', val: fmt(savings), detail: SAVINGS_CATS.filter(c=>m.savings[c]>0).map(c=>`${c}: ${fmt(m.savings[c])}`).join(' · ') },
+    { id: 'holidays', label: '6 · HOLIDAYS', section: 'Section 6', desc: 'Total holiday budget', val: fmt(holidays), detail: m.holidays.map(h=>`${h.dest}: ${fmt(tripTotal(h))}`).join(' · ') },
+    { id: 'accounts', label: '7 · CASH BALANCES', section: 'Section 7', desc: 'Account balances', val: `Total ${fmt(totalAccounts)}`, detail: ACCOUNTS.map(a=>`${a}: ${fmt(m.accounts[a])}`).join(' · ') },
+    { id: 'net', label: 'NET POSITION', section: 'Summary row', desc: 'Net Surplus / (Deficit)', val: `${net>=0?'+':''}${fmtN(net)}` },
+  ];
+
+  const done = sections.filter(s => checks[s.id]).length;
+
+  return `
+  <div style="margin:12px 12px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:15px;font-weight:700">${MONTH_FULL[idx]} → Excel</div>
+      <div style="font-size:13px;color:var(--text3)">${done}/${sections.length} done</div>
+    </div>
+    <div style="height:4px;background:var(--navy3);border-radius:2px;overflow:hidden">
+      <div style="height:100%;width:${(done/sections.length*100).toFixed(0)}%;background:var(--green);border-radius:2px;transition:width 0.3s"></div>
+    </div>
+  </div>
+
+  <div class="transfer-section">
+    ${sections.map(s => `
+      <div class="transfer-item ${checks[s.id]?'done':''}" id="ti-${s.id}">
+        <div class="ti-check" onclick="toggleTransfer('${key}','${s.id}')">${checks[s.id]?'✓':''}</div>
+        <div class="ti-body">
+          <div class="ti-section">${s.label}</div>
+          <div class="ti-desc">${s.desc}${s.detail ? `<br><span style="font-size:11px;color:var(--text3);line-height:1.6">${s.detail}</span>` : ''}</div>
+          <div class="ti-val" style="color:${s.id==='net'?(net>=0?'var(--green)':'var(--red)'):'var(--text)'}">${s.val}</div>
+        </div>
+      </div>`).join('')}
+  </div>
+
+  <div style="margin:8px 12px 0">
+    <button class="btn btn-ghost" style="width:100%" onclick="resetTransfer('${key}')">Reset checklist</button>
+  </div>
+  <div style="height:12px"></div>`;
+}
+
+function toggleTransfer(key, id) {
+  if (!state.transferChecks[key]) state.transferChecks[key] = {};
+  state.transferChecks[key][id] = !state.transferChecks[key][id];
+  saveState(); render();
+}
+
+function resetTransfer(key) {
+  state.transferChecks[key] = {};
+  saveState(); render();
+}
+
+// ── INPUT SAVING ──────────────────────────────────────────────────────────────
+
+function attachHandlers(tab, m, idx) {
+  const save = () => { saveMonthInputs(); saveState(); };
+
+  if (tab === 'month') {
+    document.querySelectorAll('.income-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.income[el.dataset.cat] = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.fixed-budget').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      if (!m.fixed[el.dataset.cat]) m.fixed[el.dataset.cat] = { budget:0, tracking:0 };
+      m.fixed[el.dataset.cat].budget = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.fixed-tracking').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      if (!m.fixed[el.dataset.cat]) m.fixed[el.dataset.cat] = { budget:0, tracking:0 };
+      m.fixed[el.dataset.cat].tracking = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.var-budget').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      if (!m.variable[el.dataset.cat]) m.variable[el.dataset.cat] = { budget:0, tracking:0 };
+      m.variable[el.dataset.cat].budget = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.var-tracking').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      if (!m.variable[el.dataset.cat]) m.variable[el.dataset.cat] = { budget:0, tracking:0 };
+      m.variable[el.dataset.cat].tracking = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.savings-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.savings[el.dataset.cat] = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.account-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.accounts[el.dataset.account] = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.cc-field-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.creditCards[el.dataset.idx][el.dataset.field] = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.cc-name-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.creditCards[el.dataset.idx].name = el.value;
+      saveState();
+    }));
+    document.querySelectorAll('.focus-input').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      if (!m.focus) m.focus = {};
+      m.focus[el.dataset.key] = el.value;
+      saveState();
+    }));
+  }
+
+  if (tab === 'holidays') {
+    document.querySelectorAll('.holiday-field').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.holidays[el.dataset.hi][el.dataset.field] = parseFloat(el.value)||0;
+      saveState();
+    }));
+    document.querySelectorAll('.holiday-name').forEach(el => el.addEventListener('change', () => {
+      const m = getMonth(idx);
+      m.holidays[el.dataset.hi].dest = el.value;
+      saveState();
+    }));
+  }
+}
+
+function saveMonthInputs() {
+  // No-op: all saves are event-driven
+}
+
+function addCreditCard(idx) {
+  const m = getMonth(idx);
+  m.creditCards.push({ name: 'New Card', statement: 0, minDue: 0, paying: 0, rate: 0, outstanding: 0 });
+  saveState(); render();
+}
+
+function removeCreditCard(idx) {
+  const m = getMonth(idx);
+  if (m.creditCards.length > 0) m.creditCards.pop();
+  saveState(); render();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+
+loadState();
+document.getElementById('month-label').textContent = MONTHS[state.currentMonthIdx];
 render();
 </script>
 </body>
