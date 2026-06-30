@@ -248,6 +248,13 @@
 const MONTHS = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 const MONTH_FULL = ['July','August','September','October','November','December','January','February','March','April','May','June'];
 
+// idx 0 = July 2026 ... idx 5 = Dec 2026, idx 6 = Jan 2027 ... idx 11 = Jun 2027
+function monthFirstDate(idx) {
+  const year = idx <= 5 ? 2026 : 2027;
+  const monthNum = ((idx + 6) % 12) + 1; // Jul=7 ... Jun=6
+  return `${year}-${String(monthNum).padStart(2,'0')}-01`;
+}
+
 const VAR_CATS = [
   'Groceries & supermarket','Eating out / restaurants','Takeaways / Deliveroo',
   'Coffee shops','Alcohol / bars / nights out','Clothing & footwear',
@@ -342,12 +349,20 @@ function julyData() {
     { dest: 'Budapest', flights: 0, accommodation: 704.44, transport: 0, food: 500, activities: 0, tracking: 0 },
   ];
 
-  // Starting balances: the opening position of each account before this month's logged transactions.
-  // Derived from spreadsheet starting-balance entries (stored there as negative = cash present).
-  m.startingBalances = { HSBC: 6580 - 2600 - 2700 - 400, 'Capital One': 2600, Barclaycard: 400, Monzo: 1500 + 1200 };
+  // Starting balances are recorded as ledger entries (negative cost = funds present),
+  // exactly as in the spreadsheet's individual expenses table — not as a separate offset.
+  m.startingBalances = Object.fromEntries(ACCOUNTS.map(a => [a, 0]));
 
-  // Real dates from the spreadsheet (late June 2026, ahead of the July budget period)
+  // Real dates and amounts from the spreadsheet's expense table (rows 106-151).
   m.expenses = [
+    { name: 'HSBC - Starting balance', cost: -6580, cat: '', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Capital One payment', cost: 2600, cat: '', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Monzo payments', cost: 2700, cat: '', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Barclaycard payments', cost: 400, cat: '', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Capital One - Starting balance', cost: -2600, cat: '', date: '2026-06-26', account: 'Capital One' },
+    { name: 'Monzo Flex - Starting balance', cost: -1500, cat: '', date: '2026-06-26', account: 'Monzo' },
+    { name: 'Monzo - Starting balance', cost: -1200, cat: '', date: '2026-06-26', account: 'Monzo' },
+    { name: 'Barclaycard - Starting balance', cost: -400, cat: '', date: '2026-06-26', account: 'Barclaycard' },
     { name: 'Roch - loan', cost: 200, cat: 'Payments to Friends', date: '2026-06-26', account: 'Monzo', loan: true },
     { name: 'Pizza day with Ade', cost: 143.38, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'Monzo' },
     { name: 'Wisley with Nick', cost: 100, cat: 'Golf', date: '2026-06-27', account: '' },
@@ -364,24 +379,24 @@ function julyData() {
     { name: 'Sushi with Becky', cost: 31.50, cat: 'Takeaways / Deliveroo', date: '2026-06-28', account: 'Barclaycard' },
     { name: 'Monday WFH lunch', cost: 15.71, cat: 'Groceries & supermarket', date: '2026-06-29', account: 'Barclaycard' },
     { name: 'Forest', cost: 14.20, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Drinks after Padel', cost: 15.19, cat: 'Alcohol / bars / nights out', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Drinks after Padel tournament', cost: 15.19, cat: 'Alcohol / bars / nights out', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Misc tube travel', cost: 17.60, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
     { name: 'Sky payment', cost: 16, cat: 'Streaming services', date: '2026-06-29', account: 'HSBC' },
+    { name: 'Forest', cost: 5, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
     { name: 'McDonalds', cost: 31.49, cat: 'Takeaways / Deliveroo', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Train to golf', cost: 13.10, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Lunch on the way to golf', cost: 8.25, cat: 'Eating out / restaurants', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Uber to golf', cost: 10.77, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
     { name: 'National lottery', cost: 7.50, cat: 'Charity / donations', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Forest', cost: 11.99, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
     { name: 'Apple bill', cost: 15.99, cat: 'Books / courses / subscriptions', date: '2026-06-27', account: 'HSBC' },
     { name: 'Disney Plus', cost: 14.99, cat: 'Streaming services', date: '2026-06-27', account: 'HSBC' },
     { name: 'Breakfast for Becky', cost: 34.73, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'Capital One' },
     { name: 'Coffee at District', cost: 4.50, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'HSBC' },
     { name: 'ReMarkable', cost: 3.99, cat: 'Books / courses / subscriptions', date: '2026-06-28', account: 'HSBC' },
     { name: 'Golf with Chris', cost: 18.20, cat: 'Golf', date: '2026-06-28', account: 'Monzo' },
-    { name: 'Misc tube travel', cost: 17.60, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Zac Bryan & cricket with Josh', cost: 210, cat: 'Payments to Friends', date: '2026-06-29', account: 'HSBC' },
     { name: 'Misc flat stuff', cost: 9.50, cat: 'Groceries & supermarket', date: '2026-06-29', account: 'HSBC' },
-    { name: 'Train to golf', cost: 13.10, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Lunch on way to golf', cost: 8.25, cat: 'Eating out / restaurants', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Forest', cost: 5, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Forest', cost: 11.99, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
-    { name: 'Uber to golf', cost: 10.77, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Zac Bryan & cricket with Josh', cost: 210, cat: 'Payments to Friends', date: '2026-06-29', account: 'HSBC' },
     { name: 'Rhodes flights', cost: 432, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Weekend with Becky' },
     { name: 'Rhodes hotel', cost: 407.08, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Weekend with Becky' },
     { name: 'Budapest hotel', cost: 704.44, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Budapest' },
@@ -457,8 +472,11 @@ function getMonth(idx) {
       m.creditCards = prev.creditCards.map(cc => ({ ...cc, statement: 0, tracking: 0 }));
       // Carry forward net as carry-forward
       m.carryForward = calcNet(prev);
-      // Carry forward closing account balances as this month's opening balances
-      m.startingBalances = Object.fromEntries(ACCOUNTS.map(a => [a, calcAccountBalance(prev, a)]));
+      // Carry forward closing account balances as this month's opening starting-balance entries
+      ACCOUNTS.forEach(a => {
+        const closing = calcAccountBalance(prev, a);
+        m.expenses.push({ name: `${a} - Starting balance`, cost: -closing, cat: '', date: monthFirstDate(idx), account: a });
+      });
     }
     state.data[key] = m;
   }
@@ -486,14 +504,14 @@ function calcHolidayCostsToCome(m) { return m.holidays.reduce((a,h) => a + costT
 function calcCCCostsToCome(m) { return m.creditCards.reduce((a,c) => a + costToCome(c.paying, c.tracking), 0); }
 function calcTotalCostsToCome(m) { return calcFixedCostsToCome(m) + calcVarCostsToCome(m) + calcHolidayCostsToCome(m) + calcCCCostsToCome(m); }
 
-// Live account balance: starting balance minus all transactions logged against that account this month
-// (spending reduces the balance; negative-cost entries, e.g. a holiday-split repayment, increase it)
+// Live account balance: negative sum of every transaction tagged to that account
+// (mirrors the spreadsheet's -SUMIF formula). Starting-balance entries are just transactions
+// with a negative cost (funds present), exactly as they appear in the spreadsheet's ledger.
 function calcAccountBalance(m, account) {
-  const start = parseFloat(m.startingBalances?.[account]) || 0;
-  const spent = m.expenses
+  const sum = m.expenses
     .filter(e => e.account === account)
     .reduce((a,e) => a + (parseFloat(e.cost)||0), 0);
-  return start - spent;
+  return -sum;
 }
 function calcTotalCashAvailable(m) { return ACCOUNTS.reduce((a,ac) => a + calcAccountBalance(m, ac), 0); }
 
@@ -984,19 +1002,17 @@ function renderAccountsTab(m, idx) {
   const totalLive = calcTotalCashAvailable(m);
   const forecast = calcForecast(m);
   return `
-  <div class="notice" style="margin:12px 0 0 0">Set the opening balance for each account. Spending logged in Expenses is deducted automatically — the live balance updates in real time.</div>
+  <div class="notice" style="margin:12px 0 0 0">Balances are live — calculated from every expense logged against each account, the same way as the spreadsheet. Use "Set opening balance" once per account to record its starting position for the month (this adds a starting-balance entry to your expense log, which you can edit or delete in the Expenses tab).</div>
   <div class="section" style="margin-top:8px">
     <div class="card">
       <div class="card-header"><h2>Account Balances</h2></div>
       ${ACCOUNTS.map(a => {
         const live = calcAccountBalance(m, a);
+        const hasStarting = m.expenses.some(e => e.account === a && /starting balance/i.test(e.name));
         return `<div class="editable-row" style="flex-wrap:wrap">
-          <label style="flex:1 1 100%;margin-bottom:4px">${a}</label>
+          <label style="flex:1 1 100%;margin-bottom:6px">${a}</label>
           <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between">
-            <div style="display:flex;align-items:center;gap:6px">
-              <span style="font-size:11px;color:var(--text3)">Opening</span>
-              <input type="number" class="starting-balance-input" data-account="${a}" value="${m.startingBalances?.[a]||''}" placeholder="0" step="0.01" style="width:90px">
-            </div>
+            <button class="btn btn-ghost btn-sm" onclick="setStartingBalance(${idx},'${a}')">${hasStarting ? 'Update' : 'Set'} opening balance</button>
             <div style="text-align:right">
               <div style="font-size:10px;color:var(--text3)">Live balance</div>
               <div style="font-size:15px;font-weight:700;color:${live>=0?'var(--text)':'var(--red)'}">${fmtN(live)}</div>
@@ -1015,6 +1031,23 @@ function renderAccountsTab(m, idx) {
     </div>
   </div>
   <div style="height:12px"></div>`;
+}
+
+function setStartingBalance(idx, account) {
+  const m = getMonth(idx);
+  const existing = m.expenses.find(e => e.account === account && /starting balance/i.test(e.name));
+  const current = existing ? -existing.cost : 0;
+  const input = prompt(`Opening balance for ${account} (positive = funds available, negative = debt owed):`, current);
+  if (input === null) return;
+  const val = parseFloat(input);
+  if (isNaN(val)) return;
+  if (existing) {
+    existing.cost = -val;
+  } else {
+    m.expenses.unshift({ name: `${account} - Starting balance`, cost: -val, cat: '', date: new Date().toISOString().split('T')[0], account });
+  }
+  saveState();
+  render();
 }
 
 function renderFocusTab(m, idx) {
@@ -1242,13 +1275,6 @@ function attachHandlers(tab, m, idx) {
       const m = getMonth(idx);
       m.savings[el.dataset.cat] = parseFloat(el.value)||0;
       saveState();
-    }));
-    document.querySelectorAll('.starting-balance-input').forEach(el => el.addEventListener('change', () => {
-      const m = getMonth(idx);
-      if (!m.startingBalances) m.startingBalances = {};
-      m.startingBalances[el.dataset.account] = parseFloat(el.value)||0;
-      saveState();
-      render();
     }));
     document.querySelectorAll('.cc-field-input').forEach(el => el.addEventListener('change', () => {
       const m = getMonth(idx);
