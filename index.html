@@ -290,7 +290,8 @@ function defaultMonth() {
     ],
     savings: Object.fromEntries(SAVINGS_CATS.map(c => [c, 0])),
     holidays: [],
-    accounts: Object.fromEntries(ACCOUNTS.map(a => [a, 0])),
+    // startingBalances: opening cash position per account before any transactions this month
+    startingBalances: Object.fromEntries(ACCOUNTS.map(a => [a, 0])),
     focus: { goal: '', habit: '', proud: '', upcoming: '', directDebits: '', reviewDate: '' },
     expenses: [],
     carryForward: 0
@@ -309,24 +310,24 @@ function julyData() {
     'Buildings & contents insurance': { budget: 8, tracking: 0 },
     'Mobile phone': { budget: 100, tracking: 0 },
     'Gym / fitness membership': { budget: 87, tracking: 0 },
-    'Streaming services': { budget: 100, tracking: 30.99 },
+    'Streaming services': { budget: 100, tracking: 0 },
     'TeeGo': { budget: 90, tracking: 0 },
   };
   Object.entries(fixed).forEach(([k, v]) => { m.fixed[k] = v; });
 
   const variable = {
-    'Groceries & supermarket': { budget: 300, tracking: 57.11 },
-    'Eating out / restaurants': { budget: 250, tracking: 190.86 },
-    'Takeaways / Deliveroo': { budget: 100, tracking: 62.99 },
-    'Alcohol / bars / nights out': { budget: 300, tracking: 145.17 },
-    'Clothing & footwear': { budget: 0, tracking: 34 },
-    'Payments to Friends': { budget: 410, tracking: 410 },
-    'Golf': { budget: 400, tracking: 232.59 },
-    'Public transport (Oyster / train)': { budget: 0, tracking: 30.70 },
-    'Taxis / Uber / Lime / Forest': { budget: 200, tracking: 41.96 },
-    'Books / courses / subscriptions': { budget: 0, tracking: 44.98 },
-    'Charity / donations': { budget: 0, tracking: 7.50 },
-    'Miscellaneous / cash spending': { budget: 0, tracking: 19.37 },
+    'Groceries & supermarket': { budget: 300, tracking: 0 },
+    'Eating out / restaurants': { budget: 250, tracking: 0 },
+    'Takeaways / Deliveroo': { budget: 100, tracking: 0 },
+    'Alcohol / bars / nights out': { budget: 300, tracking: 0 },
+    'Clothing & footwear': { budget: 0, tracking: 0 },
+    'Payments to Friends': { budget: 410, tracking: 0 },
+    'Golf': { budget: 400, tracking: 0 },
+    'Public transport (Oyster / train)': { budget: 0, tracking: 0 },
+    'Taxis / Uber / Lime / Forest': { budget: 200, tracking: 0 },
+    'Books / courses / subscriptions': { budget: 0, tracking: 0 },
+    'Charity / donations': { budget: 0, tracking: 0 },
+    'Miscellaneous / cash spending': { budget: 0, tracking: 0 },
   };
   Object.entries(variable).forEach(([k, v]) => { m.variable[k] = v; });
 
@@ -336,52 +337,82 @@ function julyData() {
   ];
 
   m.holidays = [
-    { dest: 'Weekend with Becky', flights: 216, accommodation: 203, transport: 50, food: 400, activities: 0, tracking: 419.08 },
+    { dest: 'Weekend with Becky', flights: 216, accommodation: 203, transport: 50, food: 400, activities: 0, tracking: 0 },
     { dest: 'Sammy Stag', flights: 150, accommodation: 160, transport: 0, food: 300, activities: 50, tracking: 0 },
-    { dest: 'Budapest', flights: 0, accommodation: 704.44, transport: 0, food: 500, activities: 0, tracking: 704.44 },
+    { dest: 'Budapest', flights: 0, accommodation: 704.44, transport: 0, food: 500, activities: 0, tracking: 0 },
   ];
 
-  m.accounts = { HSBC: 472.03, 'Capital One': 861.81, Barclaycard: 88.98, Monzo: 2730.37 };
+  // Starting balances: the opening position of each account before this month's logged transactions.
+  // Derived from spreadsheet starting-balance entries (stored there as negative = cash present).
+  m.startingBalances = { HSBC: 6580 - 2600 - 2700 - 400, 'Capital One': 2600, Barclaycard: 400, Monzo: 1500 + 1200 };
 
+  // Real dates from the spreadsheet (late June 2026, ahead of the July budget period)
   m.expenses = [
-    { name: 'Roch - loan', cost: 200, cat: 'Payments to Friends', date: '2026-07-01', account: 'Monzo', holiday: '', loan: true },
-    { name: 'Pizza day with Ade', cost: 143.38, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'Monzo' },
-    { name: 'Wisley with Nick', cost: 100, cat: 'Golf', date: '2026-07-02', account: '' },
-    { name: 'Burhill Levy top-up', cost: 100, cat: 'Golf', date: '2026-07-01', account: 'Barclaycard' },
-    { name: 'Burhill with Clarky', cost: 14.39, cat: 'Golf', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Amazon orders for Mum', cost: 25, cat: 'Books / courses / subscriptions', date: '2026-07-03', account: 'Capital One' },
-    { name: 'Weekend Ubers', cost: 50.54, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-03', account: 'Capital One' },
-    { name: 'Sunday dinner', cost: 31.90, cat: 'Groceries & supermarket', date: '2026-07-03', account: 'Capital One' },
-    { name: 'Capital One - non-sterling fee', cost: 19.37, cat: 'Miscellaneous / cash spending', date: '2026-07-03', account: 'Capital One' },
-    { name: 'Qomfort clogs', cost: 34, cat: 'Clothing & footwear', date: '2026-07-03', account: 'Barclaycard' },
-    { name: 'Tokyo Nights', cost: 97.15, cat: 'Alcohol / bars / nights out', date: '2026-07-02', account: 'Barclaycard' },
-    { name: 'Tokyo Nights', cost: 32.83, cat: 'Alcohol / bars / nights out', date: '2026-07-02', account: 'HSBC' },
-    { name: 'Uber', cost: 17.16, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-02', account: 'Barclaycard' },
-    { name: 'Sushi with Becky', cost: 31.50, cat: 'Takeaways / Deliveroo', date: '2026-07-03', account: 'Barclaycard' },
-    { name: 'Monday WFH lunch', cost: 15.71, cat: 'Groceries & supermarket', date: '2026-07-06', account: 'Barclaycard' },
-    { name: 'Forest', cost: 14.20, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Drinks after Padel', cost: 15.19, cat: 'Alcohol / bars / nights out', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Sky payment', cost: 16, cat: 'Streaming services', date: '2026-07-08', account: 'HSBC' },
-    { name: 'McDonalds', cost: 31.49, cat: 'Takeaways / Deliveroo', date: '2026-07-01', account: 'HSBC' },
-    { name: 'National lottery', cost: 7.50, cat: 'Charity / donations', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Apple bill', cost: 15.99, cat: 'Books / courses / subscriptions', date: '2026-07-02', account: 'HSBC' },
-    { name: 'Disney Plus', cost: 14.99, cat: 'Streaming services', date: '2026-07-02', account: 'HSBC' },
-    { name: 'Breakfast for Becky', cost: 34.73, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'Capital One' },
-    { name: 'Coffee at District', cost: 4.50, cat: 'Eating out / restaurants', date: '2026-07-02', account: 'HSBC' },
-    { name: 'ReMarkable', cost: 3.99, cat: 'Books / courses / subscriptions', date: '2026-07-03', account: 'HSBC' },
-    { name: 'Golf with Chris', cost: 18.20, cat: 'Golf', date: '2026-07-03', account: 'Monzo' },
-    { name: 'Misc tube travel', cost: 17.60, cat: 'Public transport (Oyster / train)', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Zac Bryan & cricket with Josh', cost: 210, cat: 'Payments to Friends', date: '2026-07-08', account: 'HSBC' },
-    { name: 'Misc flat stuff', cost: 9.50, cat: 'Groceries & supermarket', date: '2026-07-08', account: 'HSBC' },
-    { name: 'Train to golf', cost: 13.10, cat: 'Public transport (Oyster / train)', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Lunch on way to golf', cost: 8.25, cat: 'Eating out / restaurants', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Forest', cost: 5, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Forest', cost: 11.99, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
-    { name: 'Uber to golf', cost: 10.77, cat: 'Taxis / Uber / Lime / Forest', date: '2026-07-01', account: 'HSBC' },
+    { name: 'Roch - loan', cost: 200, cat: 'Payments to Friends', date: '2026-06-26', account: 'Monzo', loan: true },
+    { name: 'Pizza day with Ade', cost: 143.38, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'Monzo' },
+    { name: 'Wisley with Nick', cost: 100, cat: 'Golf', date: '2026-06-27', account: '' },
+    { name: 'Burhill Levy top-up', cost: 100, cat: 'Golf', date: '2026-06-26', account: 'Barclaycard' },
+    { name: 'Burhill with Clarky', cost: 14.39, cat: 'Golf', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Amazon orders for Mum', cost: 25, cat: 'Books / courses / subscriptions', date: '2026-06-28', account: 'Capital One' },
+    { name: 'Weekend Ubers', cost: 50.54, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-28', account: 'Capital One' },
+    { name: 'Sunday dinner', cost: 31.90, cat: 'Groceries & supermarket', date: '2026-06-28', account: 'Capital One' },
+    { name: 'Capital One - non-sterling fee', cost: 19.37, cat: 'Miscellaneous / cash spending', date: '2026-06-28', account: 'Capital One' },
+    { name: 'Qomfort clogs', cost: 34, cat: 'Clothing & footwear', date: '2026-06-28', account: 'Barclaycard' },
+    { name: 'Tokyo Nights', cost: 97.15, cat: 'Alcohol / bars / nights out', date: '2026-06-27', account: 'Barclaycard' },
+    { name: 'Tokyo Nights', cost: 32.83, cat: 'Alcohol / bars / nights out', date: '2026-06-27', account: 'HSBC' },
+    { name: 'Uber', cost: 17.16, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-27', account: 'Barclaycard' },
+    { name: 'Sushi with Becky', cost: 31.50, cat: 'Takeaways / Deliveroo', date: '2026-06-28', account: 'Barclaycard' },
+    { name: 'Monday WFH lunch', cost: 15.71, cat: 'Groceries & supermarket', date: '2026-06-29', account: 'Barclaycard' },
+    { name: 'Forest', cost: 14.20, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Drinks after Padel', cost: 15.19, cat: 'Alcohol / bars / nights out', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Sky payment', cost: 16, cat: 'Streaming services', date: '2026-06-29', account: 'HSBC' },
+    { name: 'McDonalds', cost: 31.49, cat: 'Takeaways / Deliveroo', date: '2026-06-26', account: 'HSBC' },
+    { name: 'National lottery', cost: 7.50, cat: 'Charity / donations', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Apple bill', cost: 15.99, cat: 'Books / courses / subscriptions', date: '2026-06-27', account: 'HSBC' },
+    { name: 'Disney Plus', cost: 14.99, cat: 'Streaming services', date: '2026-06-27', account: 'HSBC' },
+    { name: 'Breakfast for Becky', cost: 34.73, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'Capital One' },
+    { name: 'Coffee at District', cost: 4.50, cat: 'Eating out / restaurants', date: '2026-06-27', account: 'HSBC' },
+    { name: 'ReMarkable', cost: 3.99, cat: 'Books / courses / subscriptions', date: '2026-06-28', account: 'HSBC' },
+    { name: 'Golf with Chris', cost: 18.20, cat: 'Golf', date: '2026-06-28', account: 'Monzo' },
+    { name: 'Misc tube travel', cost: 17.60, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Zac Bryan & cricket with Josh', cost: 210, cat: 'Payments to Friends', date: '2026-06-29', account: 'HSBC' },
+    { name: 'Misc flat stuff', cost: 9.50, cat: 'Groceries & supermarket', date: '2026-06-29', account: 'HSBC' },
+    { name: 'Train to golf', cost: 13.10, cat: 'Public transport (Oyster / train)', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Lunch on way to golf', cost: 8.25, cat: 'Eating out / restaurants', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Forest', cost: 5, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Forest', cost: 11.99, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Uber to golf', cost: 10.77, cat: 'Taxis / Uber / Lime / Forest', date: '2026-06-26', account: 'HSBC' },
+    { name: 'Rhodes flights', cost: 432, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Weekend with Becky' },
+    { name: 'Rhodes hotel', cost: 407.08, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Weekend with Becky' },
+    { name: 'Budapest hotel', cost: 704.44, cat: '', date: '2026-06-26', account: 'Capital One', holiday: 'Budapest' },
+    { name: 'Becky holiday split', cost: -420, cat: '', date: '2026-06-28', account: 'Monzo', holiday: 'Weekend with Becky' },
   ];
+
+  // Re-derive tracking from the expense log so every figure is internally consistent
+  recalcTrackingFromExpenses(m);
 
   m.carryForward = 0;
   return m;
+}
+
+// Rebuild fixed/variable/holiday tracking totals purely from the expense ledger —
+// mirrors the spreadsheet's SUMIF-driven Tracking columns.
+function recalcTrackingFromExpenses(m) {
+  FIXED_CATS.forEach(c => { if (m.fixed[c]) m.fixed[c].tracking = 0; });
+  VAR_CATS.forEach(c => { if (m.variable[c]) m.variable[c].tracking = 0; });
+  m.holidays.forEach(h => { h.tracking = 0; });
+
+  m.expenses.forEach(e => {
+    const cost = parseFloat(e.cost) || 0;
+    if (e.holiday) {
+      const h = m.holidays.find(h => h.dest === e.holiday);
+      if (h) h.tracking = (parseFloat(h.tracking) || 0) + cost;
+    } else if (e.cat && FIXED_CATS.includes(e.cat)) {
+      m.fixed[e.cat].tracking = (parseFloat(m.fixed[e.cat].tracking) || 0) + cost;
+    } else if (e.cat && VAR_CATS.includes(e.cat)) {
+      m.variable[e.cat].tracking = (parseFloat(m.variable[e.cat].tracking) || 0) + cost;
+    }
+  });
 }
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
@@ -426,6 +457,8 @@ function getMonth(idx) {
       m.creditCards = prev.creditCards.map(cc => ({ ...cc, statement: 0, tracking: 0 }));
       // Carry forward net as carry-forward
       m.carryForward = calcNet(prev);
+      // Carry forward closing account balances as this month's opening balances
+      m.startingBalances = Object.fromEntries(ACCOUNTS.map(a => [a, calcAccountBalance(prev, a)]));
     }
     state.data[key] = m;
   }
@@ -444,6 +477,35 @@ function calcFixedTracking(m) { return Object.values(m.fixed).reduce((a,v) => a 
 function calcVarTracking(m) { return Object.values(m.variable).reduce((a,v) => a + (parseFloat(v.tracking)||0), 0); }
 function calcHolidayTracking(m) { return m.holidays.reduce((a,h) => a + (parseFloat(h.tracking)||0), 0); }
 function calcCCTracking(m) { return m.creditCards.reduce((a,c) => a + (parseFloat(c.tracking)||0), 0); }
+
+// Costs to Come — mirrors spreadsheet's MAX(0, Budget - Tracking) per category, summed per section
+function costToCome(budget, tracking) { return Math.max(0, (parseFloat(budget)||0) - (parseFloat(tracking)||0)); }
+function calcFixedCostsToCome(m) { return Object.values(m.fixed).reduce((a,v) => a + costToCome(v.budget, v.tracking), 0); }
+function calcVarCostsToCome(m) { return Object.values(m.variable).reduce((a,v) => a + costToCome(v.budget, v.tracking), 0); }
+function calcHolidayCostsToCome(m) { return m.holidays.reduce((a,h) => a + costToCome(tripTotal(h), h.tracking), 0); }
+function calcCCCostsToCome(m) { return m.creditCards.reduce((a,c) => a + costToCome(c.paying, c.tracking), 0); }
+function calcTotalCostsToCome(m) { return calcFixedCostsToCome(m) + calcVarCostsToCome(m) + calcHolidayCostsToCome(m) + calcCCCostsToCome(m); }
+
+// Live account balance: starting balance minus all transactions logged against that account this month
+// (spending reduces the balance; negative-cost entries, e.g. a holiday-split repayment, increase it)
+function calcAccountBalance(m, account) {
+  const start = parseFloat(m.startingBalances?.[account]) || 0;
+  const spent = m.expenses
+    .filter(e => e.account === account)
+    .reduce((a,e) => a + (parseFloat(e.cost)||0), 0);
+  return start - spent;
+}
+function calcTotalCashAvailable(m) { return ACCOUNTS.reduce((a,ac) => a + calcAccountBalance(m, ac), 0); }
+
+// Forecast +/- = Total outgoings (budget less tracking) minus total costs to come still outstanding.
+// Mirrors the spreadsheet's I92 = C91 (Budget less Tracking total) - I91 (Costs to Come total).
+function calcBudgetLessTracking(m) {
+  const totalBudget = calcFixed(m) + calcVariable(m) + calcCC(m) + calcHolidays(m);
+  const totalTracking = calcFixedTracking(m) + calcVarTracking(m) + calcCCTracking(m) + calcHolidayTracking(m);
+  return totalBudget - totalTracking;
+}
+function calcForecast(m) { return calcBudgetLessTracking(m) - calcTotalCostsToCome(m); }
+
 function fmt(n) { return '£' + Math.abs(parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 function fmtN(n) { const v = parseFloat(n)||0; return (v < 0 ? '-' : '') + '£' + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
@@ -492,9 +554,15 @@ function renderDashboard(m, idx) {
   const fixedTracking = calcFixedTracking(m);
   const holTracking = calcHolidayTracking(m);
 
-  const totalAccounts = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+  const fixedCostsToCome = calcFixedCostsToCome(m);
+  const varCostsToCome = calcVarCostsToCome(m);
+  const holCostsToCome = calcHolidayCostsToCome(m);
+  const ccCostsToCome = calcCCCostsToCome(m);
+  const totalCostsToCome = calcTotalCostsToCome(m);
+  const forecast = calcForecast(m);
 
-  const budgetUsedPct = income > 0 ? Math.min(100, (totalOut / income) * 100) : 0;
+  const totalAccounts = calcTotalCashAvailable(m);
+
   const varPct = variable > 0 ? Math.min(110, varTracking / variable * 100) : 0;
   const fixPct = fixed > 0 ? Math.min(110, fixedTracking / fixed * 100) : 0;
 
@@ -543,6 +611,27 @@ function renderDashboard(m, idx) {
     </div>
   </div>
 
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Costs to Come</h2><span class="chip warn">${fmt(totalCostsToCome)}</span></div>
+      <div class="card-row"><label>Fixed costs remaining</label><span class="val">${fmt(fixedCostsToCome)}</span></div>
+      <div class="card-row"><label>Variable spend remaining</label><span class="val">${fmt(varCostsToCome)}</span></div>
+      <div class="card-row"><label>Holiday spend remaining</label><span class="val">${fmt(holCostsToCome)}</span></div>
+      <div class="card-row"><label>Credit card payments remaining</label><span class="val">${fmt(ccCostsToCome)}</span></div>
+      <div class="total-row"><span class="tl">Total still to come this month</span><span class="tv">${fmt(totalCostsToCome)}</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h2>Forecast +/-</h2></div>
+      <div class="card-body" style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:12px;color:var(--text3);max-width:60%;line-height:1.5">Budget left to spend vs. what's still outstanding. Negative means costs to come exceed remaining budget headroom.</div>
+        <div style="font-size:24px;font-weight:700" class="${forecast>=0?'pos':'neg'}" style="color:${forecast>=0?'var(--green)':'var(--red)'}">${forecast>=0?'+':''}${fmtN(forecast)}</div>
+      </div>
+    </div>
+  </div>
+
   ${topCats.length > 0 ? `
   <div class="section">
     <div class="card">
@@ -563,17 +652,17 @@ function renderDashboard(m, idx) {
 
   <div class="section">
     <div class="card">
-      <div class="card-header"><h2>Account Balances</h2></div>
+      <div class="card-header"><h2>Account Balances <span style="font-weight:400;color:var(--text3);text-transform:none;font-size:11px">(live)</span></h2></div>
       <div class="account-grid">
         ${ACCOUNTS.map(a => `
           <div class="account-chip">
             <div class="ac-name">${a}</div>
-            <div class="ac-val" id="dash-acc-${a.replace(/ /g,'_')}">${fmt(m.accounts[a])}</div>
+            <div class="ac-val">${fmtN(calcAccountBalance(m, a))}</div>
           </div>`).join('')}
       </div>
       <div class="total-row">
         <span class="tl">Total Cash</span>
-        <span class="tv">${fmt(totalAccounts)}</span>
+        <span class="tv">${fmtN(totalAccounts)}</span>
       </div>
     </div>
   </div>
@@ -704,25 +793,18 @@ function addExpense(idx) {
   if (!name || isNaN(cost) || cost <= 0) { alert('Please enter a description and amount.'); return; }
 
   const m = getMonth(idx);
-  m.expenses.push({ name, cost, cat, date, account, holiday });
+  m.expenses.push({ name, cost, cat: holiday ? '' : cat, date, account, holiday });
 
-  // Auto-update tracking
-  if (VAR_CATS.includes(cat)) m.variable[cat].tracking = (parseFloat(m.variable[cat].tracking)||0) + cost;
-  else if (FIXED_CATS.includes(cat)) m.fixed[cat].tracking = (parseFloat(m.fixed[cat].tracking)||0) + cost;
-
+  recalcTrackingFromExpenses(m);
   saveState();
   render();
 }
 
 function deleteExpense(idx, ei) {
   const m = getMonth(idx);
-  const exp = m.expenses[ei];
-  if (!exp) return;
-  // Reverse tracking
-  const cost = parseFloat(exp.cost)||0;
-  if (VAR_CATS.includes(exp.cat)) m.variable[exp.cat].tracking = Math.max(0, (parseFloat(m.variable[exp.cat]?.tracking)||0) - cost);
-  else if (FIXED_CATS.includes(exp.cat)) m.fixed[exp.cat].tracking = Math.max(0, (parseFloat(m.fixed[exp.cat]?.tracking)||0) - cost);
+  if (!m.expenses[ei]) return;
   m.expenses.splice(ei, 1);
+  recalcTrackingFromExpenses(m);
   saveState();
   render();
 }
@@ -788,7 +870,7 @@ function renderFixedTab(m, idx) {
   const totalTracking = calcFixedTracking(m);
   return `
   <div class="section">
-    <div class="notice" style="margin:12px 0 0 0">Budget = monthly commitment · Tracking = amount paid so far</div>
+    <div class="notice" style="margin:12px 0 0 0">Set the budget. Tracking updates automatically as you log expenses against each category.</div>
     <div class="card" style="margin-top:8px">
       <div class="card-header">
         <h2>Fixed Costs</h2>
@@ -802,7 +884,7 @@ function renderFixedTab(m, idx) {
           <div class="budget-pair">
             <input type="number" class="fixed-budget" data-cat="${c}" value="${v.budget||''}" placeholder="0" step="0.01" title="Budget">
             <span class="pair-divider">/</span>
-            <input type="number" class="fixed-tracking" data-cat="${c}" value="${v.tracking||''}" placeholder="0" step="0.01" title="Tracking">
+            <input type="number" class="fixed-tracking" data-cat="${c}" value="${v.tracking?v.tracking.toFixed(2):''}" placeholder="0" title="Tracking (from logged expenses)" readonly style="opacity:0.65;background:var(--navy3)">
           </div>
         </div>`;
       }).join('')}
@@ -820,7 +902,7 @@ function renderVariableTab(m, idx) {
   const totalTracking = calcVarTracking(m);
   return `
   <div class="section">
-    <div class="notice" style="margin:12px 0 0 0">Budget = target · Tracking = spent so far this month</div>
+    <div class="notice" style="margin:12px 0 0 0">Set the budget. Tracking updates automatically as you log expenses against each category.</div>
     <div class="card" style="margin-top:8px">
       <div class="card-header">
         <h2>Variable Spending</h2>
@@ -839,7 +921,7 @@ function renderVariableTab(m, idx) {
           ${v.budget>0||v.tracking>0 ? `<div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill ${cls}" style="width:${Math.min(100,pct)}%"></div></div>` : ''}
           <div style="display:flex;gap:6px">
             <input type="number" class="var-budget" data-cat="${c}" value="${v.budget||''}" placeholder="Budget" step="0.01" style="flex:1;padding:5px 8px;font-size:12px">
-            <input type="number" class="var-tracking" data-cat="${c}" value="${v.tracking||''}" placeholder="Tracking" step="0.01" style="flex:1;padding:5px 8px;font-size:12px">
+            <input type="number" class="var-tracking" data-cat="${c}" value="${v.tracking?v.tracking.toFixed(2):''}" placeholder="Tracking" readonly style="flex:1;padding:5px 8px;font-size:12px;opacity:0.65;background:var(--navy3)">
           </div>
         </div>`;
       }).join('')}
@@ -899,17 +981,37 @@ function renderSavingsTab(m, idx) {
 }
 
 function renderAccountsTab(m, idx) {
-  const total = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+  const totalLive = calcTotalCashAvailable(m);
+  const forecast = calcForecast(m);
   return `
+  <div class="notice" style="margin:12px 0 0 0">Set the opening balance for each account. Spending logged in Expenses is deducted automatically — the live balance updates in real time.</div>
+  <div class="section" style="margin-top:8px">
+    <div class="card">
+      <div class="card-header"><h2>Account Balances</h2></div>
+      ${ACCOUNTS.map(a => {
+        const live = calcAccountBalance(m, a);
+        return `<div class="editable-row" style="flex-wrap:wrap">
+          <label style="flex:1 1 100%;margin-bottom:4px">${a}</label>
+          <div style="display:flex;align-items:center;gap:8px;width:100%;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:11px;color:var(--text3)">Opening</span>
+              <input type="number" class="starting-balance-input" data-account="${a}" value="${m.startingBalances?.[a]||''}" placeholder="0" step="0.01" style="width:90px">
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:10px;color:var(--text3)">Live balance</div>
+              <div style="font-size:15px;font-weight:700;color:${live>=0?'var(--text)':'var(--red)'}">${fmtN(live)}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="total-row"><span class="tl">Total Cash (live)</span><span class="tv">${fmtN(totalLive)}</span></div>
+    </div>
+  </div>
   <div class="section">
     <div class="card">
-      <div class="card-header"><h2>Current Cash Balances</h2></div>
-      ${ACCOUNTS.map(a => `
-        <div class="editable-row">
-          <label>${a}</label>
-          <input type="number" class="account-input" data-account="${a}" value="${m.accounts[a]||''}" placeholder="0" step="0.01">
-        </div>`).join('')}
-      <div class="total-row"><span class="tl">Total Cash</span><span class="tv">${fmt(total)}</span></div>
+      <div class="card-header"><h2>Forecast +/-</h2></div>
+      <div class="card-body" style="font-size:12px;color:var(--text3);line-height:1.5">Remaining budget headroom (budget − tracked spend) minus everything still due to come out this month.</div>
+      <div class="total-row"><span class="tl">Forecast</span><span class="tv" style="color:${forecast>=0?'var(--green)':'var(--red)'}">${forecast>=0?'+':''}${fmtN(forecast)}</span></div>
     </div>
   </div>
   <div style="height:12px"></div>`;
@@ -982,11 +1084,15 @@ function renderHolidays(m, idx) {
             <span>${fmt(Math.max(0,total-tracking))} to come</span>
           </div>
           <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
-            ${[['flights','Flights (£)'],['accommodation','Stay (£)'],['transport','Transport (£)'],['food','Food & drink (£)'],['activities','Activities (£)'],['tracking','Tracking (£)']].map(([k,l]) => `
+            ${[['flights','Flights (£)'],['accommodation','Stay (£)'],['transport','Transport (£)'],['food','Food & drink (£)'],['activities','Activities (£)']].map(([k,l]) => `
               <div class="cc-field">
                 <label>${l}</label>
                 <input type="number" class="holiday-field" data-hi="${hi}" data-field="${k}" value="${h[k]||''}" placeholder="0" step="0.01">
               </div>`).join('')}
+            <div class="cc-field">
+              <label>Tracking (£) — auto</label>
+              <input type="number" value="${tracking?tracking.toFixed(2):''}" placeholder="0" readonly style="opacity:0.65;background:var(--navy3)">
+            </div>
           </div>
           <div style="margin-top:8px">
             <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Trip name</label>
@@ -1048,7 +1154,9 @@ function renderTransfer(m, idx) {
   const savings = calcSavings(m);
   const holidays = calcHolidays(m);
   const net = calcNet(m);
-  const totalAccounts = ACCOUNTS.reduce((a,ac) => a + (parseFloat(m.accounts[ac])||0), 0);
+  const totalAccounts = calcTotalCashAvailable(m);
+  const totalCostsToCome = calcTotalCostsToCome(m);
+  const forecast = calcForecast(m);
 
   const sections = [
     { id: 'income', label: '1 · INCOME', section: 'Section 1', desc: 'Total Income', val: `${fmt(income)}`, detail: INCOME_CATS.filter(c=>m.income[c]>0).map(c=>`${c}: ${fmt(m.income[c])}`).join(' · ') },
@@ -1057,7 +1165,9 @@ function renderTransfer(m, idx) {
     { id: 'cc', label: '4 · CREDIT CARDS', section: 'Section 4', desc: 'Total payments', val: fmt(cc), detail: m.creditCards.filter(c=>c.paying>0).map(c=>`${c.name}: ${fmt(c.paying)}`).join(' · ') },
     { id: 'savings', label: '5 · SAVINGS', section: 'Section 5', desc: 'Total savings', val: fmt(savings), detail: SAVINGS_CATS.filter(c=>m.savings[c]>0).map(c=>`${c}: ${fmt(m.savings[c])}`).join(' · ') },
     { id: 'holidays', label: '6 · HOLIDAYS', section: 'Section 6', desc: 'Total holiday budget', val: fmt(holidays), detail: m.holidays.map(h=>`${h.dest}: ${fmt(tripTotal(h))}`).join(' · ') },
-    { id: 'accounts', label: '7 · CASH BALANCES', section: 'Section 7', desc: 'Account balances', val: `Total ${fmt(totalAccounts)}`, detail: ACCOUNTS.map(a=>`${a}: ${fmt(m.accounts[a])}`).join(' · ') },
+    { id: 'accounts', label: '7 · CASH BALANCES', section: 'Section 7', desc: 'Live account balances', val: `Total ${fmtN(totalAccounts)}`, detail: ACCOUNTS.map(a=>`${a}: ${fmtN(calcAccountBalance(m,a))}`).join(' · ') },
+    { id: 'coststocome', label: 'COSTS TO COME', section: 'Section 7', desc: 'Total still to come this month', val: fmt(totalCostsToCome), detail: `Fixed: ${fmt(calcFixedCostsToCome(m))} · Variable: ${fmt(calcVarCostsToCome(m))} · Holidays: ${fmt(calcHolidayCostsToCome(m))} · CC: ${fmt(calcCCCostsToCome(m))}` },
+    { id: 'forecast', label: 'FORECAST +/-', section: 'Section 7', desc: 'Budget headroom minus costs to come', val: `${forecast>=0?'+':''}${fmtN(forecast)}` },
     { id: 'net', label: 'NET POSITION', section: 'Summary row', desc: 'Net Surplus / (Deficit)', val: `${net>=0?'+':''}${fmtN(net)}` },
   ];
 
@@ -1081,7 +1191,7 @@ function renderTransfer(m, idx) {
         <div class="ti-body">
           <div class="ti-section">${s.label}</div>
           <div class="ti-desc">${s.desc}${s.detail ? `<br><span style="font-size:11px;color:var(--text3);line-height:1.6">${s.detail}</span>` : ''}</div>
-          <div class="ti-val" style="color:${s.id==='net'?(net>=0?'var(--green)':'var(--red)'):'var(--text)'}">${s.val}</div>
+          <div class="ti-val" style="color:${(s.id==='net'||s.id==='forecast')?(parseFloat(s.val)>=0?'var(--green)':'var(--red)'):'var(--text)'}">${s.val}</div>
         </div>
       </div>`).join('')}
   </div>
@@ -1120,33 +1230,25 @@ function attachHandlers(tab, m, idx) {
       m.fixed[el.dataset.cat].budget = parseFloat(el.value)||0;
       saveState();
     }));
-    document.querySelectorAll('.fixed-tracking').forEach(el => el.addEventListener('change', () => {
-      const m = getMonth(idx);
-      if (!m.fixed[el.dataset.cat]) m.fixed[el.dataset.cat] = { budget:0, tracking:0 };
-      m.fixed[el.dataset.cat].tracking = parseFloat(el.value)||0;
-      saveState();
-    }));
+    // Tracking fields are read-only (derived live from logged expenses)
     document.querySelectorAll('.var-budget').forEach(el => el.addEventListener('change', () => {
       const m = getMonth(idx);
       if (!m.variable[el.dataset.cat]) m.variable[el.dataset.cat] = { budget:0, tracking:0 };
       m.variable[el.dataset.cat].budget = parseFloat(el.value)||0;
       saveState();
     }));
-    document.querySelectorAll('.var-tracking').forEach(el => el.addEventListener('change', () => {
-      const m = getMonth(idx);
-      if (!m.variable[el.dataset.cat]) m.variable[el.dataset.cat] = { budget:0, tracking:0 };
-      m.variable[el.dataset.cat].tracking = parseFloat(el.value)||0;
-      saveState();
-    }));
+
     document.querySelectorAll('.savings-input').forEach(el => el.addEventListener('change', () => {
       const m = getMonth(idx);
       m.savings[el.dataset.cat] = parseFloat(el.value)||0;
       saveState();
     }));
-    document.querySelectorAll('.account-input').forEach(el => el.addEventListener('change', () => {
+    document.querySelectorAll('.starting-balance-input').forEach(el => el.addEventListener('change', () => {
       const m = getMonth(idx);
-      m.accounts[el.dataset.account] = parseFloat(el.value)||0;
+      if (!m.startingBalances) m.startingBalances = {};
+      m.startingBalances[el.dataset.account] = parseFloat(el.value)||0;
       saveState();
+      render();
     }));
     document.querySelectorAll('.cc-field-input').forEach(el => el.addEventListener('change', () => {
       const m = getMonth(idx);
